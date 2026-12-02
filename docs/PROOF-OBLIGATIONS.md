@@ -330,6 +330,13 @@ events without parents, so the theorem says nothing about histories with
 dependencies. An earlier version of this table counted these theorems
 as genuine (R17: 21, `Refinement.lean`: 4); that was wrong.
 
+The removed model is kept, unchanged and buildable, as a separate Lake
+project in `archive/formal-lean-pre-cleanup/` (restored on 2026-12-02 from
+tag `pre-lean-cleanup`). `QuorumClosureRetry.lean`, removed by `a7ef3c0`
+when the retry of a closure moved to `QuorumReports.lean`, is in
+`archive/formal-lean-closure-retry/` and builds against the current model.
+Neither carries a label: the labels in this file apply to `formal/lean`.
+
 ### Defect of `CausalBefore` (shared by Basic, R17 and Refinement)
 
 `DirectParent parent child` only compared ids, and `CausalBefore` could
