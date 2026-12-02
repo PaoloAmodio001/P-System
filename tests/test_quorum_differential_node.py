@@ -798,6 +798,18 @@ def random_case(rng: random.Random) -> NodeCase:
                 ("CERTIFICATE", event, _random_entries(rng, case, event, case.pool))
             )
         elif draw < 0.62:
+            # Half the time, one of two versions of a nonce: the second one asked for meets the
+            # lock of the first.
+            twins = [
+                e
+                for e in case.pool
+                if any(
+                    o.sender == e.sender and o.nonce == e.nonce and o.canonical() != e.canonical()
+                    for o in case.pool
+                )
+            ]
+            if twins and rng.random() < 0.5:
+                event = rng.choice(twins)
             kind = rng.choices(
                 [VALID, "bad signature", "signed by another"], weights=[8, 1, 1]
             )[0]
