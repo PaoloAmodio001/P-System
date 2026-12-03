@@ -23,7 +23,7 @@ test, see below).
 ## Main result: convergence of the state derivation
 
 Modules `Derive`, `Convergence`, `Soundness`, `Completeness` and
-`Agreement` in `lean-math/current-model/PSystem/` (2026-11-03). `derive` is an
+`Agreement` in `lean-math/` (2026-11-03). `derive` is an
 executable model of the Python `StateDeriver` after commit `538ee51`:
 among the causally ready events, run the one with the smallest id that
 is currently executable; reject the batch if none can run.
@@ -64,7 +64,7 @@ Scope and limits of this result:
 
 ## Byzantine safety in quorum mode (part of O7)
 
-Module `QuorumSafety` in `lean-math/current-model/PSystem/` (2026-11-03), on the model in
+Module `QuorumSafety` in `lean-math/` (2026-11-03), on the model in
 `Quorum`.
 
 | Theorem | Statement | Status |
@@ -130,7 +130,7 @@ validator, faulty validators unconstrained, `Unforgeable` as above for each phas
 
 The Python node does not reimplement the step of a validator: it calls `step`, `choose`,
 `justified` and `leader` of this module, compiled with `lake build PSystem:shared`
-(`PSystem/Core.lean`, `network/quorum/lean_core.py`). What is trusted around them is the JSON
+(`lean-math/Core.lean`, `network/quorum/lean_core.py`). What is trusted around them is the JSON
 codec of `Core.lean`, the Lean compiler and runtime, `ctypes`, and the Python that verifies
 signatures, keeps the store and sends the messages: `EMPIRICAL`, by `tests/test_rounds_split.py`
 and the differentials.
@@ -211,11 +211,11 @@ sender can leave its account blocked.
 | `Basic` | `Event`, `State`, `Executable`, `ApplyEvent`, `ApplyEvents` |
 | `CausalOrder` | `R17Ready` (parents already processed), `ValidSequence` |
 | `Derive` | executable model of `StateDeriver`; specification `ValidExecution` |
+| `DeriveExamples` | concrete runs used as witnesses, with executable `#guard` checks |
 | `Convergence`, `Soundness`, `Completeness`, `Agreement` | the main result above |
-| `DeriveExamples` | executable `#guard` checks (not theorems) |
 | `Backoff` | arithmetic of the retry delay in `network/node.py` |
 | `Quorum` | quorum model for O7: certificates, vote lock, node transitions, `Unforgeable`; definitions only |
-| `QuorumExamples` | executable `#guard` checks of `Quorum` (not theorems) |
+| `QuorumExamples` | executable `#guard` checks of `Quorum` (not theorems), and the runs of the witnesses |
 | `QuorumSafety` | Byzantine safety result above |
 | `QuorumNonVacuity` | witnesses for the hypotheses of `no_double_spend` (`n = 4`) |
 | `QuorumDerive` | link between the quorum model and `derive` |
@@ -229,12 +229,16 @@ sender can leave its account blocked.
 | `QuorumSnapshot` | restarting from a snapshot, floors, validators with different locks |
 | `QuorumReports` | a closure needs no votes: a lock on the order, and any quorum of reports |
 | `QuorumUnlock` | unlocking with `n = 5f+1` for every `f`, and why it fails with `n = 3f+1` |
+| `QuorumRounds` | rounds for one `(sender, nonce)`: `decisions_agree`, `good_round_decides` |
+| `QuorumPayload` | data carried by events, bound through the event id |
+| `CoreExec` | the vote lock and the execution of a certificate on the arguments Python passes |
+| `Core` | the functions compiled into the shared library the node calls |
 
-- 28 modules, 276 theorem declarations, about 6300 lines. `lean-math/current-model/QuorumCheck.lean` and `lean-math/current-model/EpochCheck.lean` are test drivers, not part
+- 28 modules in `lean-math/`, 276 theorem declarations, about 6800 lines. The Lean tests are in `tests/lean/`, a separate Lake package: the drivers of the differential tests and the axiom audit, not part
   of the proofs.
 - `lake build`: passing, with `autoImplicit` off. No `sorry`, `admit`, `axiom`,
   `opaque` or `native_decide`.
-- `lean-math/current-model/AuditPSystem.lean` prints the axioms of every theorem; all
+- `tests/lean/AuditPSystem.lean` prints the axioms of every theorem; all
   use only `propext`, `Quot.sound` and `Classical.choice`.
 
 Apart from the main results, the theorems are supporting lemmas, plus
@@ -331,11 +335,11 @@ dependencies. An earlier version of this table counted these theorems
 as genuine (R17: 21, `Refinement.lean`: 4); that was wrong.
 
 The removed model is kept, unchanged and buildable, as a separate Lake
-project in `lean-math/previous-model/` (restored on 2026-12-02 from
+project in `archive/lean/previous-model/` (restored on 2026-12-02 from
 tag `pre-lean-cleanup`). `QuorumClosureRetry.lean`, removed by `a7ef3c0`
 when the retry of a closure moved to `QuorumReports.lean`, is in
-`lean-math/closure-retry/` and builds against the current model.
-Neither carries a label: the labels in this file apply to `lean-math/current-model`.
+`archive/lean/closure-retry/` and builds against the current model.
+Neither carries a label: the labels in this file apply to `lean-math`.
 
 ### Defect of `CausalBefore` (shared by Basic, R17 and Refinement)
 

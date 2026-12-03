@@ -162,8 +162,8 @@ IN_QUORUM = {
         "        if not self.is_member:\n"
         "            return None\n"
         "\n"
-        "        # Lean spec (lean-math/current-model/PSystem/Quorum.lean, voteRequest): vote is admitted\n",
-        "        # Lean spec (lean-math/current-model/PSystem/Quorum.lean, voteRequest): vote is admitted\n",
+        "        # Lean spec (lean-math/Quorum.lean, voteRequest): vote is admitted\n",
+        "        # Lean spec (lean-math/Quorum.lean, voteRequest): vote is admitted\n",
     ),
     "proposal not checked": (
         "            or self.halted\n"

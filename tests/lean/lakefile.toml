@@ -1,0 +1,31 @@
+name = "PSystemTests"
+version = "0.1.0"
+defaultTargets = ["derive_check", "quorum_check", "epoch_check", "unlock_check"]
+
+[leanOptions]
+autoImplicit = false
+
+# The model, from the root of the repository.
+[[require]]
+name = "PSystem"
+path = "../.."
+
+# Driver for tests/test_lean_differential.py (not part of the proofs).
+[[lean_exe]]
+name = "derive_check"
+root = "DeriveCheck"
+
+# Driver for tests/test_quorum_differential.py (not part of the proofs).
+[[lean_exe]]
+name = "quorum_check"
+root = "QuorumCheck"
+
+# Driver for tests/test_epoch_differential.py (not part of the proofs).
+[[lean_exe]]
+name = "epoch_check"
+root = "EpochCheck"
+
+# Driver for tests/test_unlock_differential.py (not part of the proofs).
+[[lean_exe]]
+name = "unlock_check"
+root = "UnlockCheck"

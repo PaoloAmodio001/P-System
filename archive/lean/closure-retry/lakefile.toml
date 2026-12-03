@@ -1,0 +1,11 @@
+name = "PSystemArchive"
+version = "0.1.0"
+defaultTargets = ["PSystemArchive"]
+
+[[require]]
+name = "PSystem"
+path = "../../.."
+
+[[lean_lib]]
+name = "PSystemArchive"
+roots = ["PSystemArchive.QuorumClosureRetry", "PSystemArchive.ClosureUnique"]

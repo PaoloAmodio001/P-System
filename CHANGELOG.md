@@ -5,9 +5,14 @@ version can be taken by mistake.
 
 ## Unreleased
 
+- **The Lean proofs are in `lean-math/`, and nothing else is.** The 28 modules of the model, which were in
+  `formal/lean/PSystem/`, are now files of `lean-math/`, imported by their own name (`import Quorum`). The Lake
+  configuration is at the root (`lake build`); the drivers of the differential tests and the axiom audit are the Lake
+  package `tests/lean/`; the archived proofs are in `archive/lean/`. No statement, definition or proof changed. The
+  shared library is `.lake/build/lib/libPSystem_PSystem.so`. See `docs/LEAN.md`.
 - **Events with data.** An optional canonical JSON field `data`, bound into the id and the signature;
   empty data leaves every existing id unchanged. Mission records (`sdk/mission.py`), `GET /v1/records`,
-  and `lean-math/current-model/PSystem/QuorumPayload.lean` (7 theorems). See `docs/MISSION-RECORDS.md`.
+  and `lean-math/QuorumPayload.lean` (7 theorems). See `docs/MISSION-RECORDS.md`.
 - **A satcom digital-thread example.** `examples/satcom_digital_thread.py`: suppliers, prime and test
   facility certify records on four nodes, an auditor rebuilds the chain. See `docs/SATCOM-DIGITAL-THREAD.md`.
 - **What it is for.** A section of the README says that the protocol does not depend on the application, with
