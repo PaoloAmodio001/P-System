@@ -25,6 +25,14 @@ per group and the defect of `CausalBefore`, is in
 earlier model". The labels there (`FORMAL`, `CONDITIONAL`, `OPEN`) apply to
 `formal/lean` only, not to this folder.
 
+`PSystem/R15FirstVersion.lean` was added on 2026-12-03 and is not part of
+the tag. It holds `R1_5_acyclicity_required_for_order`, the first statement
+of R1.5 (commit `807c586`), which commit `d4eb0c3` replaced the same day
+with `R1_5_topological_order_implies_acyclicity`. It only returns its
+hypothesis, so it is not a result; it is here so that every theorem of the
+history is in the repository. Build it with
+`lake build PSystem.R15FirstVersion`.
+
 ## Build
 
 This is a separate Lake project with the same toolchain
