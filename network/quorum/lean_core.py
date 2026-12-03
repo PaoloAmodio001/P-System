@@ -1,13 +1,13 @@
 """
-The rules of rounds, run from the Lean model: formal/lean/PSystem/Core.lean.
+The rules of rounds, run from the Lean model: lean-math/current-model/PSystem/Core.lean.
 
 `step`, `choose`, `justified` and `leader` call the compiled definitions of
-formal/lean/PSystem/QuorumRounds.lean, the ones its theorems are about. This module only finds
+lean-math/current-model/PSystem/QuorumRounds.lean, the ones its theorems are about. This module only finds
 the library, starts the Lean runtime once, and passes JSON both ways. What it passes in has
 been checked here first: members are numbers below `n`, and every signer passed to Lean has a
 valid signature, checked by the caller.
 
-The library is built with `cd formal/lean && lake build PSystem:shared`. Its path can be given
+The library is built with `cd lean-math/current-model && lake build PSystem:shared`. Its path can be given
 with the environment variable PSYSTEM_LEAN_CORE; the Lean runtime is found with `lean
 --print-prefix`, or with PSYSTEM_LEAN_PREFIX.
 """
@@ -21,7 +21,7 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_LIBRARY = ROOT / "formal" / "lean" / ".lake" / "build" / "lib" / "libPSystem_PSystem.so"
+DEFAULT_LIBRARY = ROOT / "lean-math" / "current-model" / ".lake" / "build" / "lib" / "libPSystem_PSystem.so"
 
 # The layout of a Lean string object (lean.h): a header of 8 bytes, then size, capacity and
 # length, each a size_t, then the bytes with a final zero. `size` counts that zero.
@@ -46,7 +46,7 @@ def _lean_prefix() -> Path:
     try:
         found = subprocess.run(
             [lean, "--print-prefix"],
-            cwd=ROOT / "formal" / "lean",
+            cwd=ROOT / "lean-math" / "current-model",
             capture_output=True,
             text=True,
             timeout=60,
@@ -62,7 +62,7 @@ class _Core:
         library = Path(os.environ.get("PSYSTEM_LEAN_CORE", DEFAULT_LIBRARY))
         if not library.exists():
             raise LeanCoreUnavailable(
-                f"LEAN CORE NOT BUILT: {library} (cd formal/lean && lake build PSystem:shared)"
+                f"LEAN CORE NOT BUILT: {library} (cd lean-math/current-model && lake build PSystem:shared)"
             )
 
         runtime = _lean_prefix() / "lib" / "lean" / "libleanshared.so"

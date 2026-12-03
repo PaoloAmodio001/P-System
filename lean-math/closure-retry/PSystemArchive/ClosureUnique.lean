@@ -5,7 +5,7 @@ namespace PSystem.Quorum
 /-!
 # `closure_unique`
 
-The theorem as it was at the end of `formal/lean/PSystem/QuorumEpochs.lean` before commit
+The theorem as it was at the end of `formal/lean/PSystem/QuorumEpochs.lean` (now `lean-math/current-model`) before commit
 `a7ef3c0`, which removed it together with `QuorumClosureRetry.lean`. Restored unchanged.
 -/
 

@@ -4,7 +4,7 @@ defaultTargets = ["PSystemArchive"]
 
 [[require]]
 name = "PSystem"
-path = "../../formal/lean"
+path = "../current-model"
 
 [[lean_lib]]
 name = "PSystemArchive"

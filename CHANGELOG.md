@@ -7,7 +7,7 @@ version can be taken by mistake.
 
 - **Events with data.** An optional canonical JSON field `data`, bound into the id and the signature;
   empty data leaves every existing id unchanged. Mission records (`sdk/mission.py`), `GET /v1/records`,
-  and `formal/lean/PSystem/QuorumPayload.lean` (7 theorems). See `docs/MISSION-RECORDS.md`.
+  and `lean-math/current-model/PSystem/QuorumPayload.lean` (7 theorems). See `docs/MISSION-RECORDS.md`.
 - **A satcom digital-thread example.** `examples/satcom_digital_thread.py`: suppliers, prime and test
   facility certify records on four nodes, an auditor rebuilds the chain. See `docs/SATCOM-DIGITAL-THREAD.md`.
 - **What it is for.** A section of the README says that the protocol does not depend on the application, with

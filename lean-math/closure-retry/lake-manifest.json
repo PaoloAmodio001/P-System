@@ -6,7 +6,7 @@
    "name": "PSystem",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
-   "dir": "../../formal/lean",
+   "dir": "../current-model",
    "configFile": "lakefile.toml"}],
  "name": "PSystemArchive",
  "lakeDir": ".lake",

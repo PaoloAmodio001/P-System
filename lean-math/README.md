@@ -1,23 +1,23 @@
 # Lean math
 
-This folder holds the Lean 4 proofs that are no longer part of the current
-model, kept so that every theorem in the history of the repository is still
-here and still builds. The current model, with the theorems that carry
-labels in `docs/PROOF-OBLIGATIONS.md`, stays in `formal/lean/`: tests, CI and
-the pre-commit hook build it from there.
+All the Lean 4 proofs of P-System. Every theorem in the history of the
+repository is here and builds.
 
 | Folder | What it is | Builds against |
 |---|---|---|
-| `previous-model/` | `formal/lean` at tag `pre-lean-cleanup` (248 theorems), plus the first statement of R1.5 | itself |
-| `closure-retry/` | `QuorumClosureRetry.lean` (7 theorems) and `closure_unique`, removed by commit `a7ef3c0` | `formal/lean`, by path |
+| `current-model/` | The current model (until 2026-12-03 in `formal/lean`). Its theorems carry the labels of `docs/PROOF-OBLIGATIONS.md`; tests, CI and the pre-commit hook build it | itself |
+| `previous-model/` | The model at tag `pre-lean-cleanup` (248 theorems), plus the first statement of R1.5 | itself |
+| `closure-retry/` | `QuorumClosureRetry.lean` (7 theorems) and `closure_unique`, removed by commit `a7ef3c0` | `current-model`, by path |
 
-Each folder has an `ARCHIVE.md` with its history, its status and how to
-build it. None of these theorems is a claim about the current model or
-implementation, and none carries a `FORMAL`, `CONDITIONAL` or `OPEN` label.
+`previous-model/` and `closure-retry/` are archives: each has an
+`ARCHIVE.md` with its history, its status and how to build it. Their
+theorems are not claims about the current model or implementation, and
+carry no `FORMAL`, `CONDITIONAL` or `OPEN` label.
 
 Every folder is a separate Lake project:
 
 ```sh
+cd lean-math/current-model && lake build
 cd lean-math/closure-retry && lake build
 cd lean-math/previous-model && lake build
 ```

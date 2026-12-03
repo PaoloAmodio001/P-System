@@ -35,7 +35,7 @@ def _git(repository: Path, *arguments: str, env: dict | None = None):
 def repository(tmp_path):
     repo = tmp_path / "repo"
     (repo / "scripts").mkdir(parents=True)
-    (repo / "formal" / "lean").mkdir(parents=True)
+    (repo / "lean-math" / "current-model").mkdir(parents=True)
     (repo / "scripts" / "pre-commit").write_text(HOOK)
     (repo / "scripts" / "install_hooks.sh").write_text(INSTALLER)
     assert _git(repo, "init", "-q").returncode == 0

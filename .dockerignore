@@ -6,6 +6,6 @@
 !pyproject.toml
 !requirements.lock
 !README.md
-!formal/lean
-formal/lean/.lake
+!lean-math/current-model
+lean-math/current-model/.lake
 **/__pycache__

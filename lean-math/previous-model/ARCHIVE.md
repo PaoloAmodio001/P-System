@@ -1,6 +1,6 @@
 # Archive: the Lean model before the 2026-11-03 cleanup
 
-This folder is the whole `formal/lean` project as it was at tag
+This folder is the whole `formal/lean` project (now `lean-math/current-model`) as it was at tag
 `pre-lean-cleanup` (commit `e10f4a4`), restored unchanged on 2026-12-02 so
 that every proof written for P-System stays in the repository and on
 GitHub, not only behind a tag. The file `README.md` next to this one is the
@@ -23,7 +23,7 @@ hypotheses hold only for events without parents. The review, with counts
 per group and the defect of `CausalBefore`, is in
 `docs/PROOF-OBLIGATIONS.md`, section "History: review and removal of the
 earlier model". The labels there (`FORMAL`, `CONDITIONAL`, `OPEN`) apply to
-`formal/lean` only, not to this folder.
+`lean-math/current-model` only, not to this folder.
 
 `PSystem/R15FirstVersion.lean` was added on 2026-12-03 and is not part of
 the tag. It holds `R1_5_acyclicity_required_for_order`, the first statement

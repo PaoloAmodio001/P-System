@@ -41,15 +41,15 @@ Thumbs.db
 backups/
 
 # Lean generated build artifacts
-formal/lean/.lake/
+lean-math/current-model/.lake/
 lean-math/previous-model/.lake/
 lean-math/closure-retry/.lake/
 
 # Local Lean backup snapshots
-formal/lean/PSystem/*.before-*
+lean-math/current-model/PSystem/*.before-*
 
 # Generated Lean audit output
-formal/lean/AuditPSystem.log
+lean-math/current-model/AuditPSystem.log
 
 # Local backup copies (e.g. file.py.before-fix-20261013, file.backup-20261015, file.bak)
 *.before-*

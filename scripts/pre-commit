@@ -14,7 +14,7 @@ if ! python3 -m pytest -q -m "not slow"; then
     exit 1
 fi
 
-cd formal/lean || exit 1
+cd lean-math/current-model || exit 1
 
 if ! lake build; then
     echo "pre-commit: lake build failed, nothing was committed" >&2

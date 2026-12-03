@@ -23,7 +23,7 @@ test, see below).
 ## Main result: convergence of the state derivation
 
 Modules `Derive`, `Convergence`, `Soundness`, `Completeness` and
-`Agreement` in `formal/lean/PSystem/` (2026-11-03). `derive` is an
+`Agreement` in `lean-math/current-model/PSystem/` (2026-11-03). `derive` is an
 executable model of the Python `StateDeriver` after commit `538ee51`:
 among the causally ready events, run the one with the smallest id that
 is currently executable; reject the batch if none can run.
@@ -64,7 +64,7 @@ Scope and limits of this result:
 
 ## Byzantine safety in quorum mode (part of O7)
 
-Module `QuorumSafety` in `formal/lean/PSystem/` (2026-11-03), on the model in
+Module `QuorumSafety` in `lean-math/current-model/PSystem/` (2026-11-03), on the model in
 `Quorum`.
 
 | Theorem | Statement | Status |
@@ -230,11 +230,11 @@ sender can leave its account blocked.
 | `QuorumReports` | a closure needs no votes: a lock on the order, and any quorum of reports |
 | `QuorumUnlock` | unlocking with `n = 5f+1` for every `f`, and why it fails with `n = 3f+1` |
 
-- 28 modules, 276 theorem declarations, about 6300 lines. `formal/lean/QuorumCheck.lean` and `formal/lean/EpochCheck.lean` are test drivers, not part
+- 28 modules, 276 theorem declarations, about 6300 lines. `lean-math/current-model/QuorumCheck.lean` and `lean-math/current-model/EpochCheck.lean` are test drivers, not part
   of the proofs.
 - `lake build`: passing, with `autoImplicit` off. No `sorry`, `admit`, `axiom`,
   `opaque` or `native_decide`.
-- `formal/lean/AuditPSystem.lean` prints the axioms of every theorem; all
+- `lean-math/current-model/AuditPSystem.lean` prints the axioms of every theorem; all
   use only `propext`, `Quot.sound` and `Classical.choice`.
 
 Apart from the main results, the theorems are supporting lemmas, plus
@@ -335,7 +335,7 @@ project in `lean-math/previous-model/` (restored on 2026-12-02 from
 tag `pre-lean-cleanup`). `QuorumClosureRetry.lean`, removed by `a7ef3c0`
 when the retry of a closure moved to `QuorumReports.lean`, is in
 `lean-math/closure-retry/` and builds against the current model.
-Neither carries a label: the labels in this file apply to `formal/lean`.
+Neither carries a label: the labels in this file apply to `lean-math/current-model`.
 
 ### Defect of `CausalBefore` (shared by Basic, R17 and Refinement)
 

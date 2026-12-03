@@ -23,7 +23,7 @@ validators and the Lean model of execution are unchanged.
 ## How the model sees it
 
 The Lean `Event` has no `data` field and does not need one: the model treats ids as opaque numbers,
-and Python passes the id of the whole canonical form. `formal/lean/PSystem/QuorumPayload.lean`
+and Python passes the id of the whole canonical form. `lean-math/current-model/PSystem/QuorumPayload.lean`
 states what follows, under one hypothesis, `IdBindsData` (one id comes from one value of data:
 collision resistance of SHA-256, assumed, not proved):
 
