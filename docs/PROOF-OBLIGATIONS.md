@@ -348,9 +348,13 @@ go through events outside the list. For a parent id `p` of `e`, the
 outside event `x` with id `p` and parents `[e.id]` gives the cycle
 `e → x → e`; and closure under `DirectParent` would require every event
 with id `p`, infinitely many, to be in a finite list. Machine-checked
-against commit `e10f4a4` (`acyclic_forces_no_parents`,
-`parent_closed_forces_no_parents`; `TopologicalOrder` implies `Acyclic`
-by `R1_5_topological_order_implies_acyclicity`). The current model does
+on the definitions of tag `pre-lean-cleanup` (commit `e10f4a4`) in
+`archive/lean/previous-model/PSystem/CausalBeforeDefect.lean`
+(`acyclic_forces_no_parents`, `parent_closed_forces_no_parents`, and
+`topological_order_forces_no_parents`, through
+`R1_5_topological_order_implies_acyclicity`). Until 2026-12-03 this
+sentence named the first two theorems, but they were not in the
+repository. The current model does
 not use these definitions: causality is `R17Ready` on processed ids.
 
 ### P01–P16

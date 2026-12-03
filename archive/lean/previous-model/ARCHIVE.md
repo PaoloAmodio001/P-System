@@ -33,6 +33,16 @@ hypothesis, so it is not a result; it is here so that every theorem of the
 history is in the repository. Build it with
 `lake build PSystem.R15FirstVersion`.
 
+`PSystem/CausalBeforeDefect.lean` was added on 2026-12-03 and is not part of
+the tag either. On the unchanged definitions of `Basic.lean` and
+`Refinement.lean` it proves the defect described in
+`docs/PROOF-OBLIGATIONS.md`: `Acyclic`, `CausallyClosedKnowledge` and
+`TopologicalOrder` each force every event of the list to have no parents
+(`acyclic_forces_no_parents`, `parent_closed_forces_no_parents`,
+`topological_order_forces_no_parents`). The document named the first two
+before they were in the repository. Build it with
+`lake build PSystem.CausalBeforeDefect`.
+
 ## Build
 
 This is a separate Lake project with the same toolchain
