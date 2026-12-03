@@ -42,8 +42,8 @@ backups/
 
 # Lean generated build artifacts
 formal/lean/.lake/
-archive/formal-lean-pre-cleanup/.lake/
-archive/formal-lean-closure-retry/.lake/
+lean-math/previous-model/.lake/
+lean-math/closure-retry/.lake/
 
 # Local Lean backup snapshots
 formal/lean/PSystem/*.before-*

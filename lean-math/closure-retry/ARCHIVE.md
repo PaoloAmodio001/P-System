@@ -35,6 +35,6 @@ block each other for good.
 ## Build
 
 ```sh
-cd archive/formal-lean-closure-retry
+cd lean-math/closure-retry
 lake build
 ```

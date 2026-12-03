@@ -40,7 +40,7 @@ This is a separate Lake project with the same toolchain
 module, so build them by name:
 
 ```sh
-cd archive/formal-lean-pre-cleanup
+cd lean-math/previous-model
 lake build
 lake build $(ls PSystem/*.lean | sed 's/\.lean$//; s#/#.#')
 lake env lean R17CausalSequenceCheck.lean
