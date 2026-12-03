@@ -8,4 +8,4 @@ path = "../../formal/lean"
 
 [[lean_lib]]
 name = "PSystemArchive"
-roots = ["PSystemArchive.QuorumClosureRetry"]
+roots = ["PSystemArchive.QuorumClosureRetry", "PSystemArchive.ClosureUnique"]

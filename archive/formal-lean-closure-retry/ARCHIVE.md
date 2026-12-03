@@ -1,4 +1,4 @@
-# Archive: `QuorumClosureRetry.lean`
+# Archive: `QuorumClosureRetry.lean` and `closure_unique`
 
 `PSystemArchive/QuorumClosureRetry.lean` is the module
 `formal/lean/PSystem/QuorumClosureRetry.lean` as it was before commit
@@ -11,11 +11,18 @@ repository:
 `adopted_is_voted`, `retry_gets_every_vote`, `split_closures_block`,
 `split_votes_are_two_closures`.
 
+`PSystemArchive/ClosureUnique.lean` holds `closure_unique`, removed by the
+same commit from the end of `QuorumEpochs.lean` and restored unchanged on
+2026-12-03. It is a corollary of `no_double_spend_across_epochs`, which is
+still in `formal/lean`: a closure is an event of governance with the epoch as
+nonce, so there is at most one per epoch. The closures it was about went away
+with the reports of `QuorumReports.lean`.
+
 ## Status
 
-The module is machine-checked against the **current** `formal/lean` model:
-this Lake project requires it by path and builds the module on top of
-`PSystem.QuorumSafety`. No `sorry`, `admit`, `axiom` or `native_decide`;
+Both modules are machine-checked against the **current** `formal/lean` model:
+this Lake project requires it by path and builds the modules on top of
+`PSystem.QuorumSafety` and `PSystem.QuorumEpochs`. No `sorry`, `admit`, `axiom` or `native_decide`;
 `#print axioms` shows only `propext`, `Classical.choice` and `Quot.sound`.
 
 It is not part of `formal/lean` and carries no label in
