@@ -31,6 +31,7 @@ from network.message import (
     decode_epoch_change,
     decode_epoch_closure,
     decode_epoch_report,
+    decode_vote,
     encode_certificate,
     encode_certificate_sync_request,
     encode_epoch_change,
@@ -598,9 +599,18 @@ def test_equivocation_at_the_end_of_an_epoch_is_decided_when_there_is_time(clust
     assert executed == [executed[0]] * 4
     assert all(driver.committee.epoch == 1 for driver in cluster.drivers)
 
+    # No member votes for the other version. The one executed may get the vote this member already
+    # gave it again: if a member's round-0 vote was the decided version, its report carries one lock,
+    # the event is voted again in the new epoch, and `voteAllowed` admits the event already voted for.
+    # Which version the rounds decide depends on the event ids, so each run takes one of the two paths.
+    winner = executed[0][0]
+    loser = second if winner == first.transfer else first
     for driver in cluster.drivers:
-        for event in (first, second):
-            assert driver.handle_message(wire(encode_vote_request(event))).replies == ()
+        assert driver.handle_message(wire(encode_vote_request(loser))).replies == ()
+        winner_request = first if winner == first.transfer else second
+        for reply in driver.handle_message(wire(encode_vote_request(winner_request))).replies:
+            voted, _ = decode_vote(wire(reply))
+            assert voted == winner
 
 
 def test_equivocation_at_the_end_of_an_epoch_with_no_time_stays_locked(cluster):
