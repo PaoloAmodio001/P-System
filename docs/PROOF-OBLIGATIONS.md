@@ -112,6 +112,19 @@ properties:
 | `fork_with_faulty_receiver` | With the other hypotheses holding, the conclusion fails for a faulty receiver, so `hu` and `hv` are needed | FORMAL (witness, `f = 1`) |
 | `authorization_needs_unforgeable` | With a forged signature, an honest node executes an event that the check `auth` refuses | FORMAL (witness, `f = 1`) |
 
+The bound is exact for every size of committee, in module `QuorumTightness`. These are general
+results, not witnesses on one instance:
+
+| Theorem | Statement | Status |
+|---|---|---|
+| `fork_without_quorum_intersection` | For every `n`, `q` and `k < q` with `2q ≤ n + k`, a run with `k` distinct faulty validators satisfies `Unforgeable`, and two honest nodes execute two versions of one spend | FORMAL (model) |
+| `quorum_bound_exact` | With `k < q` faulty validators, every run is safe (`SafeFor`: quantified over signatures, `auth`, initial state and inputs) if and only if `n + k < 2q`. One direction is `no_double_spend_q` | FORMAL (model) |
+| `fork_with_quorum_2f`, `fork_with_f_plus_one_faults` | The two witnesses above, for every `f ≥ 1` with `n = 3f+1`: quorum `2f`, and `f+1` faulty validators with quorum `2f+1` | FORMAL (model) |
+
+The case `k ≥ q`, where the faulty validators alone are a quorum, is not covered. The runs use
+symbolic signatures (the signer and the id of the event) and the events `a`, `b` of
+`QuorumExamples`.
+
 ### Rounds: a split vote is decided (`QuorumRounds`)
 
 Module `QuorumRounds` (2026-11-10). One key, `n = 3f+1`, an arbitrary list of inputs per honest
@@ -217,10 +230,11 @@ sender can leave its account blocked.
 | `Quorum` | quorum model for O7: certificates, vote lock, node transitions, `Unforgeable`; definitions only |
 | `QuorumExamples` | executable `#guard` checks of `Quorum` (not theorems), and the runs of the witnesses |
 | `QuorumSafety` | Byzantine safety result above |
-| `QuorumNonVacuity` | witnesses for the hypotheses of `no_double_spend` (`n = 4`) |
+| `QuorumNonVacuity` | witnesses for the hypotheses of `no_double_spend` (`n = 4`); the general forks are in `QuorumTightness` |
 | `QuorumDerive` | link between the quorum model and `derive` |
 | `QuorumConvergence` | convergence after exchanging logs |
 | `QuorumThresholds` | any quorum, who is to blame, what a report can tell |
+| `QuorumTightness` | the bound `n + \|F\| < 2q` is exact, for every `n`, `q` and `\|F\| < q` |
 | `QuorumEpochs` | a chain of committees, reports and locks |
 | `QuorumEpochsNonVacuity` | witnesses for thresholds and epochs |
 | `QuorumLiveness` | an honest sender gets a certificate, given delivery |
@@ -234,7 +248,7 @@ sender can leave its account blocked.
 | `CoreExec` | the vote lock and the execution of a certificate on the arguments Python passes |
 | `Core` | the functions compiled into the shared library the node calls |
 
-- 28 modules in `lean-math/`, 276 theorem declarations, about 6800 lines. The Lean tests are in `tests/lean/`, a separate Lake package: the drivers of the differential tests and the axiom audit, not part
+- 29 modules in `lean-math/`, 292 theorem declarations, about 7000 lines. The Lean tests are in `tests/lean/`, a separate Lake package: the drivers of the differential tests and the axiom audit, not part
   of the proofs.
 - `lake build`: passing, with `autoImplicit` off. No `sorry`, `admit`, `axiom`,
   `opaque` or `native_decide`.
@@ -311,7 +325,10 @@ Hypotheses that remain, in `no_double_spend_across_epochs`:
   liveness or complete Byzantine fault tolerance.
 - There is no unconditional liveness theorem: `honest_sender_certifies` assumes delivery.
 - Gathering the signatures is not modelled. Python asks again for what has no certificate, and a certificate that reached nobody comes with synchronization: both EMPIRICAL (`tests/test_stuck_event.py`). A repeated request is one more input, which `voteLock_runNode` and `no_double_spend` already allow.
-- Epochs and thresholds are compared with Python only by tests, with no differential against Lean.
+- Epochs and thresholds are compared with Python by differential D (`tests/test_epoch_differential.py`, against
+  `runEpoch`, `reportOf` and `lockAllows`) and differential E (`tests/test_unlock_differential.py`, against
+  `thresholdLocks`). Both are `EMPIRICAL`; neither compares the verification of closures, which the model leaves to
+  `ChainValid`.
 - Relevance, decision invariance and reconciliation are not modelled
   (obligations O3 and O4 below are `OPEN`).
 
@@ -495,24 +512,33 @@ say that honest nodes see the same messages.
 `ASSUMPTION`, stated in the theorems: signatures cannot be forged. Signing
 is idealised; nothing is proved about Ed25519 or SHA-256.
 
-Status: done for the Lean model (sections above); the witnesses cover only
-`n = 4`, `f = 1`.
+Status: done for the Lean model (sections above). The witnesses of
+`QuorumNonVacuity` are for `n = 4`, `f = 1`; the forks with a smaller quorum
+or with `f+1` faulty validators hold for every `f ≥ 1` (`QuorumTightness`),
+and `quorum_bound_exact` says the bound `n + |F| < 2q` cannot be weakened.
 
-The link to Python is `EMPIRICAL`, not `REFINEMENT`, and so far covers only
-`QuorumReplica` (`network/quorum/replica.py`), which no node uses yet.
-`tests/test_quorum_differential.py` compares it with `runNode` after each input,
-on adversarial random inputs. `tests/test_quorum_differential_mutations.py` checks
+The link to Python is `EMPIRICAL`, not `REFINEMENT`. Every node runs a
+`QuorumReplica` (`network/quorum/replica.py`, built by
+`network/quorum/runtime.py`). Differential A,
+`tests/test_quorum_differential.py`, compares the replica with `runNode` after
+each input, on adversarial random inputs; differential B,
+`tests/test_quorum_differential_node.py`, does the same through a whole `Node`
+(messages, driver, buffer, store). `tests/test_quorum_differential_mutations.py` checks
 that the comparison notices each rule being broken. Events the model cannot
 express, because they are malformed or exceed the `2^256 - 1` bound on integers,
 are outside this comparison. `is_well_formed_event` refuses them, and that is
 tested only on the Python side.
 
-Three seeds run by default, with `pytest -q`. **Before merging `byzantine-quorum`
-into `main`, run all fifteen:**
+Three seeds run by default, with `pytest -q`. **Before a merge into `main`,
+run all fifteen**, as the CI job `differentials-15-seeds` does on every pull
+request:
 
-    PSYSTEM_DIFF_SEEDS=15 pytest -q tests/test_quorum_differential.py
+    PSYSTEM_DIFF_SEEDS=15 pytest -q tests/test_quorum_differential.py \
+      tests/test_quorum_differential_node.py tests/test_epoch_differential.py \
+      tests/test_unlock_differential.py
 
-On 2026-11-04 the fifteen seeds (45000 cases) gave no difference.
+On 2026-12-04, on commit `b5c2c72`, the fifteen seeds of the four files (62
+tests) gave no difference.
 
 ## CONDITIONAL claims of the README: hypothesis, enforcement, evidence
 

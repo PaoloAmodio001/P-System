@@ -5,6 +5,13 @@ version can be taken by mistake.
 
 ## Unreleased
 
+- **The bound of the quorum is exact, for every committee.** `lean-math/QuorumTightness.lean` (16 theorems):
+  with `k < q` faulty validators out of `n`, every run is safe if and only if `n + k < 2q` (`quorum_bound_exact`);
+  when `2q ≤ n + k` a run with no forged signature makes two honest nodes execute two versions of one spend
+  (`fork_without_quorum_intersection`). The forks with quorum `2f` and with `f+1` faulty validators, which were
+  witnesses for `n = 4` only, now hold for every `f ≥ 1`. No existing statement changed.
+- **Tests that stopped under a mutation now fail in time.** `tests/deadline.py`: five mutations were detected only by
+  the two-minute limit of the mutation runner; the calls they block now have a deadline of 10 to 20 seconds.
 - **The Lean proofs are in `lean-math/`, and nothing else is.** The 28 modules of the model, which were in
   `formal/lean/PSystem/`, are now files of `lean-math/`, imported by their own name (`import Quorum`). The Lake
   configuration is at the root (`lake build`); the drivers of the differential tests and the axiom audit are the Lake

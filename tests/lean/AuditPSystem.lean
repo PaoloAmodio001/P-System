@@ -24,6 +24,7 @@ import QuorumRounds
 import QuorumSafety
 import QuorumSnapshot
 import QuorumThresholds
+import QuorumTightness
 import QuorumUnlock
 import Soundness
 
@@ -603,3 +604,36 @@ import Soundness
 #print axioms PSystem.Payload.decided_data_agree
 
 #print axioms PSystem.Payload.executable_ignores_data
+
+-- QuorumTightness.lean
+#print axioms PSystem.QuorumTightness.countP_range_between
+
+#print axioms PSystem.QuorumTightness.countP_finRange
+
+#print axioms PSystem.QuorumTightness.length_between
+
+#print axioms PSystem.QuorumTightness.mem_between
+
+#print axioms PSystem.QuorumTightness.nodup_between
+
+#print axioms PSystem.QuorumTightness.nodup_signersB
+
+#print axioms PSystem.QuorumTightness.run_vote_then_cert
+
+#print axioms PSystem.QuorumTightness.a_runs
+
+#print axioms PSystem.QuorumTightness.b_runs
+
+#print axioms PSystem.QuorumTightness.run_below
+
+#print axioms PSystem.QuorumTightness.run_above
+
+#print axioms PSystem.QuorumTightness.splitRun_unforgeable
+
+#print axioms PSystem.QuorumTightness.fork_without_quorum_intersection
+
+#print axioms PSystem.QuorumTightness.quorum_bound_exact
+
+#print axioms PSystem.QuorumTightness.fork_with_quorum_2f
+
+#print axioms PSystem.QuorumTightness.fork_with_f_plus_one_faults

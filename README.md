@@ -70,7 +70,7 @@ Checks: `pytest -q -m "not slow"` (minutes), `pytest -q` (mutations and differen
 ## What is proved in Lean
 
 About the model in `lean-math/`, with at most `f` faulty validators per committee and unforgeable signatures. Only the
-three standard axioms of Lean are used, for all 276 theorems; `scripts/check_axioms.py` checks it.
+three standard axioms of Lean are used, for all 292 theorems; `scripts/check_axioms.py` checks it.
 
 | Theorem | Statement | Status |
 |---|---|---|
@@ -85,6 +85,7 @@ three standard axioms of Lean are used, for all 276 theorems; `scripts/check_axi
 | `derive_knowledge_invariant`, `derive_perm_invariant` | Same events, same result, whatever the order of arrival | FORMAL |
 | `convergence_after_exchange` | Two honest nodes that receive each other's logs reach the same state | FORMAL |
 | `conflict_identifies_faulty` | Two valid certificates in conflict name at least `f+1` faulty signers | FORMAL |
+| `quorum_bound_exact`, `fork_with_quorum_2f` | With `k < q` faulty validators out of `n`, every run is safe if and only if `n + k < 2q`: for every `f`, quorum `2f` or `f+1` faulty validators give a fork between honest nodes | FORMAL |
 | `no_double_spend_across_epochs` | Across a chain of committees, two different events for one `(sender, nonce)` never both get a certificate (certification, not execution) | FORMAL |
 | `closure_preserves_certified`, `order_unique` | What is certified in an epoch is locked in the next; one next committee per epoch | FORMAL |
 | `resume_is_derive`, `no_double_spend_views` | A restart from a snapshot reaches the derived state; pruning locks under a floor keeps safety | FORMAL |
