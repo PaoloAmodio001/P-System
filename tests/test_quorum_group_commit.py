@@ -29,6 +29,7 @@ from network.node_tls_identity import get_node_tls_config
 from network.peer_connection import PeerConnection
 from network.quorum import QuorumConfig, QuorumRuntime, VoteStoreError
 from network.secure_transport import DuplexTLSStream, SecureTransport
+from tests.deadline import finishes_within
 
 SENDER = Identity.create()
 ALICE = SENDER.identity_id
@@ -280,7 +281,7 @@ def test_frame_available_only_when_the_whole_frame_is_here(pair):
     assert not right.frame_available()
     left.sendall(data[100:])
     assert wait_for_frame(right)
-    assert SecureTransport.receive(right) == {"type": "X", "data": "y" * 1000}
+    assert finishes_within(10, SecureTransport.receive, right) == {"type": "X", "data": "y" * 1000}
     assert not right.frame_available()
 
 
@@ -288,12 +289,13 @@ def test_bytes_read_ahead_are_not_lost(pair):
     left, right = pair
     left.sendall(frame({"n": 1}) + frame({"n": 2}) + frame({"n": 3})[:5])
     assert wait_for_frame(right)
-    assert SecureTransport.receive(right) == {"n": 1}
+    # Bytes that are lost leave receive waiting for ever for the rest of a frame.
+    assert finishes_within(10, SecureTransport.receive, right) == {"n": 1}
     assert right.frame_available()
-    assert SecureTransport.receive(right) == {"n": 2}
+    assert finishes_within(10, SecureTransport.receive, right) == {"n": 2}
     assert not right.frame_available()
     left.sendall(frame({"n": 3})[5:])
-    assert SecureTransport.receive(right) == {"n": 3}
+    assert finishes_within(10, SecureTransport.receive, right) == {"n": 3}
 
 
 def test_a_bad_length_counts_as_available_and_reading_it_raises(pair):

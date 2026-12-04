@@ -25,6 +25,7 @@ from network.peer import Peer
 from network.peer_connection import PeerConnection
 from network.quorum import QuorumConfig
 from network.secure_transport import MAX_MESSAGE_SIZE, SecureTransport
+from tests.deadline import finishes_within
 
 
 def assembled(fragments) -> bytes | None:
@@ -207,7 +208,7 @@ def test_a_large_message_arrives_as_one(use):
     left, right = pair()
     message = {"type": "EPOCH_CLOSURE", "closure": LARGE}
     threading.Thread(target=getattr(left, use), args=(message,), daemon=True).start()
-    assert right.receive() == message
+    assert finishes_within(20, right.receive) == message
     left.close()
     right.close()
 
@@ -282,8 +283,13 @@ def test_messages_leave_in_the_order_of_the_calls():
 def test_enqueue_does_not_wait_for_a_peer_that_does_not_read():
     left, right = pair()
     started = time.monotonic()
-    for _ in range(50):
-        left.enqueue({"type": "T", "data": "x" * 1_000_000})
+
+    def enqueue_all():
+        for _ in range(50):
+            left.enqueue({"type": "T", "data": "x" * 1_000_000})
+
+    # An enqueue that waits for the peer waits for ever here: nobody reads.
+    finishes_within(20, enqueue_all)
     assert time.monotonic() - started < 5
     assert left._queued_bytes > 0
     left.close()

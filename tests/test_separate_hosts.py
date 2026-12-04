@@ -23,6 +23,7 @@ from scripts import measure_network as measure_module
 from scripts import netem_lab as lab
 from sdk.client import Client
 from tests import failure_evidence as evidence
+from tests.deadline import finishes_within
 from tests.deployment_helpers import Deployment, wait_until
 
 HOSTS = {f"node-{i}": f"10.0.0.{i + 1}" for i in range(4)}
@@ -204,7 +205,7 @@ def test_a_node_that_does_not_answer_counts_as_not_there(tmp_path):
 def test_waiting_ends_with_an_error_and_not_for_ever():
     client = Client("http://127.0.0.1:9")
     with pytest.raises(measure_module.TimedOut):
-        measure_module.wait_for([client], "x", 1, 0.05)
+        finishes_within(10, measure_module.wait_for, [client], "x", 1, 0.05)
 
 
 class Answering(Client):
