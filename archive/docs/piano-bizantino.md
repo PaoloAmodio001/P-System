@@ -1,5 +1,13 @@
 # Piano: sicurezza bizantina con certificati di quorum
 
+## Limite del quorum completo ed etichette corrette, branch `release-unica`, 2026-12-04
+
+**Modifiche.** `QuorumTightness.lean` ora copre anche `k ≥ q`: `quorum_bound_complete` dice che, per ogni `n`, `q` e `k`, ogni esecuzione con `k` nodi guasti distinti è sicura se e solo se `n + k < 2q` oppure al più un validatore è onesto (`n < k + 2`). Nuovi `fork_with_faulty_quorum` (i guasti firmano da soli due versioni) e `run_same_key`, `one_node_one_version` (un solo nodo onesto non esegue mai due versioni: è il controllo del nonce, non un risultato fra più nodi). Tre teoremi dichiarati `FORMAL` erano per definizione `TRIVIAL` (la prova srotola una definizione) e sono stati rietichettati in `docs/PROOF-OBLIGATIONS.md`: `apply_elsewhere`, `old_certificate_outside_locks_refused`, `two_versions_in_locks_both_accepted`; nel README la riga sulle chiavi dei comitati terminati cita ora `accepted_complete`. Nessun enunciato esistente cambiato.
+
+**Verifiche.** `lake build` e `tests/lean`, controllo degli assiomi (296 teoremi, solo gli assiomi standard), `tests/test_documents.py`, hook di pre-commit (2266 test).
+
+**Aperto.** Il punto del limite `k ≥ q` è chiuso. Restano le ipotesi `SingleVersion` e di consegna, e i testimoni ancora solo per `n = 4` (`fork_with_forged_signature`, `fork_with_faulty_receiver`, `two_orders_can_block`).
+
 ## Limite esatto del quorum e scadenze nei test, branch `release-unica`, 2026-12-04
 
 Commit `7b03186` e `bdeedca`. **Verifiche:** la suite completa (3180 superati, 1 xfail) e i differenziali a 15 seed dei quattro file della CI (62 superati, nessuna divergenza da Lean) sono stati eseguiti su `b5c2c72`, prima di queste modifiche. Dopo le modifiche: i file toccati, i loro mutazionali, `tests/test_documents.py`, l'hook di pre-commit (`pytest -m "not slow"`, 2266 test, e le due `lake build`), il controllo degli assiomi (292 teoremi, solo `propext`, `Quot.sound`, `Classical.choice`).

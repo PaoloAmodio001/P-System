@@ -90,7 +90,7 @@ three standard axioms of Lean are used, for all 296 theorems; `scripts/check_axi
 | `closure_preserves_certified`, `order_unique` | What is certified in an epoch is locked in the next; one next committee per epoch | FORMAL |
 | `resume_is_derive`, `no_double_spend_views` | A restart from a snapshot reaches the derived state; pruning locks under a floor keeps safety | FORMAL |
 | `no_double_spend_with_unlock`, `split_lock_ambiguous_general` | With the optional `n = 5f+1`, freeing a split nonce loses no certified event; with `3f+1` no such rule exists | FORMAL |
-| `old_certificate_outside_locks_refused`, `old_keys_no_double_spend` | A certificate of an ended committee counts only for an event in the locks | CONDITIONAL: the locks hold one version of each spend |
+| `accepted_complete`, `old_keys_no_double_spend` | A certificate of an ended committee counts only for an event in the locks, every real one is there, and stolen keys of ended committees give no conflict | CONDITIONAL: the locks hold one version of each spend |
 | `asset_supply_conserved` | Transfers that stay inside one asset keep its supply | CONDITIONAL: every event stays inside or outside the asset (the rule of `auth`) |
 | `honest_sender_certifies` | `q` honest validators that receive one version vote for it, and their votes form a certificate | CONDITIONAL: delivery is assumed, and nobody gathering the votes is modelled |
 

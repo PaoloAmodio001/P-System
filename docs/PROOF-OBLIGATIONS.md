@@ -169,7 +169,8 @@ The node calls, compiled with `lake build PSystem:shared` (`network/quorum/lean_
 |---|---|---|
 | `step_certificate` | The execution of a certificate in `Quorum.step` is `executes`, with each signature replaced by the result of checking it | FORMAL |
 | `executes_local` | `executes` reads the state only at the sender and the receiver, and the executed ids only at the event and its parents | FORMAL |
-| `apply_local`, `apply_elsewhere` | `ApplyEvent` on the rows of those two accounts gives what it gives on the whole state, and changes no other account | FORMAL |
+| `apply_local` | `ApplyEvent` on the rows of those two accounts gives what it gives on the whole state | FORMAL |
+| `apply_elsewhere` | `ApplyEvent` changes no other account | TRIVIAL: `simp` on the definition of `ApplyEvent`; listed because the boundary with Python relies on it |
 | `voteAllowed_local` | The vote lock reads only the votes with the key or the id of the event, which is what the SQL of the store selects | FORMAL |
 | `execValue_json`, `voteValue_json` | On the JSON encoding of any argument, the exported function returns the encoding of the model's answer (`execRequest_json`, `voteRequest_json`: decoding inverts encoding) | FORMAL |
 
@@ -287,9 +288,10 @@ Modules `QuorumThresholds` and `QuorumEpochs`, witnesses in `QuorumEpochsNonVacu
 | `honest_sender_certifies` | If `q` honest validators receive one version of an event and see no conflicting request that passes their check, each votes for it and their signatures form a valid certificate | FORMAL (model), with delivery as a hypothesis; not unconditional liveness |
 | `certificate_executes` | A valid certificate for an event that can run on the state of a node is executed | FORMAL (model) |
 
-| `old_certificate_outside_locks_refused`, `accepted_complete` | A node takes a certificate of an ended committee only for an event in its locks, and every real one is there | FORMAL (model) |
+| `old_certificate_outside_locks_refused` | A node takes a certificate of an ended committee only for an event in its locks | TRIVIAL: a case split on the definition of `AcceptedAt`, which is the rule itself |
+| `accepted_complete` | Every certificate that really formed in an ended epoch is in the locks, so it stays accepted | FORMAL (model) |
 | `old_keys_no_double_spend` | With all keys of ended committees stolen, two accepted events of a sender that signed one version are the same event | FORMAL (model) |
-| `two_versions_in_locks_both_accepted` | The limit of the above: a sender that signed two versions | FORMAL (model) |
+| `two_versions_in_locks_both_accepted` | The limit of the above: a sender that signed two versions | TRIVIAL: built from the definition of `AcceptedAt`; it shows where `SingleVersion` is used, not a property |
 | `order_unique` | Two orders cannot both have a quorum of reports, so one committee follows each epoch | FORMAL (model) |
 | `no_double_spend_any_closures` | No double spend where each validator installed its own closure of each epoch | FORMAL (model) |
 | `one_order_never_blocks` | With one order, any quorum a proposer reaches can report for it | FORMAL (model), delivery as a hypothesis |
