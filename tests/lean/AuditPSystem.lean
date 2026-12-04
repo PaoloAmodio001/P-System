@@ -634,6 +634,14 @@ import Soundness
 
 #print axioms PSystem.QuorumTightness.quorum_bound_exact
 
+#print axioms PSystem.QuorumTightness.run_same_key
+
+#print axioms PSystem.QuorumTightness.one_node_one_version
+
+#print axioms PSystem.QuorumTightness.fork_with_faulty_quorum
+
+#print axioms PSystem.QuorumTightness.quorum_bound_complete
+
 #print axioms PSystem.QuorumTightness.fork_with_quorum_2f
 
 #print axioms PSystem.QuorumTightness.fork_with_f_plus_one_faults

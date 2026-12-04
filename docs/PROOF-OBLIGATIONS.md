@@ -120,9 +120,11 @@ results, not witnesses on one instance:
 | `fork_without_quorum_intersection` | For every `n`, `q` and `k < q` with `2q ≤ n + k`, a run with `k` distinct faulty validators satisfies `Unforgeable`, and two honest nodes execute two versions of one spend | FORMAL (model) |
 | `quorum_bound_exact` | With `k < q` faulty validators, every run is safe (`SafeFor`: quantified over signatures, `auth`, initial state and inputs) if and only if `n + k < 2q`. One direction is `no_double_spend_q` | FORMAL (model) |
 | `fork_with_quorum_2f`, `fork_with_f_plus_one_faults` | The two witnesses above, for every `f ≥ 1` with `n = 3f+1`: quorum `2f`, and `f+1` faulty validators with quorum `2f+1` | FORMAL (model) |
+| `fork_with_faulty_quorum` | With `q ≤ k` and `n ≥ k + 2`, the faulty validators sign two versions alone, `Unforgeable` holds, and two honest nodes fork | FORMAL (model) |
+| `one_node_one_version`, `run_same_key` | One honest node never executes two versions of a spend, for any quorum: the nonce check, along an executable run | FORMAL (model); about one node, not a safety result |
+| `quorum_bound_complete` | For every `n`, `q`, `k`: every run is safe if and only if `n + k < 2q` or at most one validator is honest (`n < k + 2`) | FORMAL (model) |
 
-The case `k ≥ q`, where the faulty validators alone are a quorum, is not covered. The runs use
-symbolic signatures (the signer and the id of the event) and the events `a`, `b` of
+The runs use symbolic signatures (the signer and the id of the event) and the events `a`, `b` of
 `QuorumExamples`.
 
 ### Rounds: a split vote is decided (`QuorumRounds`)
@@ -234,7 +236,7 @@ sender can leave its account blocked.
 | `QuorumDerive` | link between the quorum model and `derive` |
 | `QuorumConvergence` | convergence after exchanging logs |
 | `QuorumThresholds` | any quorum, who is to blame, what a report can tell |
-| `QuorumTightness` | the bound `n + \|F\| < 2q` is exact, for every `n`, `q` and `\|F\| < q` |
+| `QuorumTightness` | the bound `n + \|F\| < 2q` is exact, for every `n`, `q` and `\|F\|` |
 | `QuorumEpochs` | a chain of committees, reports and locks |
 | `QuorumEpochsNonVacuity` | witnesses for thresholds and epochs |
 | `QuorumLiveness` | an honest sender gets a certificate, given delivery |
@@ -248,7 +250,7 @@ sender can leave its account blocked.
 | `CoreExec` | the vote lock and the execution of a certificate on the arguments Python passes |
 | `Core` | the functions compiled into the shared library the node calls |
 
-- 29 modules in `lean-math/`, 292 theorem declarations, about 7000 lines. The Lean tests are in `tests/lean/`, a separate Lake package: the drivers of the differential tests and the axiom audit, not part
+- 29 modules in `lean-math/`, 296 theorem declarations, about 7000 lines. The Lean tests are in `tests/lean/`, a separate Lake package: the drivers of the differential tests and the axiom audit, not part
   of the proofs.
 - `lake build`: passing, with `autoImplicit` off. No `sorry`, `admit`, `axiom`,
   `opaque` or `native_decide`.

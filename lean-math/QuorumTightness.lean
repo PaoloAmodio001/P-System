@@ -16,8 +16,10 @@ execute the two versions. So the condition cannot be weakened by one, for any si
 - `quorum_bound_exact`: with `k < q`, every run is safe if and only if `n + k < 2q`.
 - `fork_with_quorum_2f` and `fork_with_f_plus_one_faults`: the two cases of `QuorumNonVacuity`,
   which were only for `n = 4`, `f = 1`, now for every `f ≥ 1` and `n = 3f+1`.
-
-The case `k ≥ q`, where the faulty validators alone are a quorum, is left out.
+- `quorum_bound_complete`: for every `n`, `q` and `k`, every run is safe if and only if
+  `n + k < 2q` or at most one validator is honest (`n < k + 2`). When `k ≥ q` the faulty
+  validators sign a certificate alone (`fork_with_faulty_quorum`), and one honest node alone
+  never executes two versions of a spend (`one_node_one_version`), whatever the quorum.
 
 The run. Validators are numbered `0 … n-1`, the faulty ones are `0 … k-1`. The certificate for
 `a` is signed by `0 … q-1`, the one for `b` by the faulty ones and `q … 2q-k-1`: the two sets
@@ -207,6 +209,117 @@ theorem quorum_bound_exact {n q k : Nat} (hkq : k < q) : SafeFor n q k ↔ n + k
       u v hu hv a b ha hb a_b_conflict.1 a_b_conflict.2.1)
   · intro hq faulty _ hlen Sig verify auth s₀ inputs hsig u v hu hv e₁ e₂ he₁ he₂ hs hn
     exact no_double_spend_q faulty (by omega) verify auth s₀ inputs hsig hu hv he₁ he₂ hs hn
+
+/-! ## Every number of faulty validators -/
+
+/-- In an executable run, two events of one sender with one nonce are the same event: the
+nonce of the sender grows by one at each of its events. -/
+theorem run_same_key {s : State} {seq : List Event} (hrun : ExecutableRun s seq)
+    {t₁ t₂ : Event} (h₁ : t₁ ∈ seq) (h₂ : t₂ ∈ seq)
+    (hs : t₁.sender = t₂.sender) (hn : t₁.nonce = t₂.nonce) : t₁ = t₂ := by
+  induction seq generalizing s with
+  | nil => simp at h₁
+  | cons e rest ih =>
+    obtain ⟨hexec, hrest⟩ := hrun
+    have hnonce : sn s e.sender = en e := hexec.2.2.2
+    have hen : en t₁ = en t₂ := hn
+    -- An event after `e` of the same sender has a nonce above that of `e`.
+    have later : ∀ t, t ∈ rest → t.sender = e.sender → en e < en t := by
+      intro t ht hse
+      have h := (nonce_range (ApplyEvent s e) rest hrest ht).1
+      rw [applyEvent_nonce_self s e t.sender hse.symm, hse] at h
+      omega
+    simp only [List.mem_cons] at h₁ h₂
+    rcases h₁ with rfl | h₁ <;> rcases h₂ with rfl | h₂
+    · rfl
+    · exact absurd hen (Nat.ne_of_lt (later t₂ h₂ hs.symm))
+    · exact absurd hen (Nat.ne_of_gt (later t₁ h₁ hs))
+    · exact ih hrest h₁ h₂
+
+/-- One honest node never executes two versions of one spend, whatever the quorum, the
+signatures and the inputs. This is the nonce check, not a result about several nodes. -/
+theorem one_node_one_version {n q : Nat} {Sig : Type} (verify : Fin n → Event → Sig → Bool)
+    (auth : Event → Bool) (s₀ : State) (inputs : List (Input n Sig)) {e₁ e₂ : Event}
+    (h₁ : e₁ ∈ (runNode verify q auth s₀ inputs).executed)
+    (h₂ : e₂ ∈ (runNode verify q auth s₀ inputs).executed)
+    (hs : e₁.sender = e₂.sender) (hn : e₁.nonce = e₂.nonce) : e₁ = e₂ :=
+  run_same_key (logInvariant_runNode verify q auth s₀ inputs).run h₁ h₂ hs hn
+
+/-- Validators up to `k` receive the certificate of `a`, the others that of `b`; both are
+signed by the first `q`, all faulty. -/
+def faultyRun (n q k : Nat) : Fin n → List (Input n (Sg n)) := fun i =>
+  if i.val ≤ k then [.voteRequest a, .certificate (certOf a (signersA n q))]
+  else [.voteRequest b, .certificate (certOf b (signersA n q))]
+
+/--
+With `q ≤ k` faulty validators out of `n ≥ k + 2`, the faulty ones sign two versions alone:
+`Unforgeable` holds, since no honest validator signs, and two honest nodes fork.
+-/
+theorem fork_with_faulty_quorum {n q k : Nat} (hqk : q ≤ k) (hn : k + 2 ≤ n) :
+    ∃ (faulty : List (Fin n)) (inputs : Fin n → List (Input n (Sg n))) (u v : Fin n),
+      faulty.Nodup ∧ faulty.length = k ∧
+      Unforgeable vf faulty q (fun _ => yes) initial inputs ∧
+      u ∉ faulty ∧ v ∉ faulty ∧
+      a ∈ (runNode vf q yes initial (inputs u)).executed ∧
+      b ∈ (runNode vf q yes initial (inputs v)).executed := by
+  have hlen : q ≤ (signersA n q).length := by
+    rw [signersA, length_between (Nat.zero_le _) (by omega)]; omega
+  refine ⟨faultyOf n k, faultyRun n q k, ⟨k, by omega⟩, ⟨k + 1, by omega⟩,
+    nodup_between _ _ _, length_between (Nat.zero_le _) (by omega), ?_,
+    fun h => by have := (mem_between.mp h).2; simp at this,
+    fun h => by have := (mem_between.mp h).2; simp at this; omega, ?_, ?_⟩
+  · intro w _ c hc p hp hpf _
+    have hsig : p.1 ∈ signersA n q := by
+      by_cases hw : w.val ≤ k <;>
+        simp only [faultyRun, hw, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false,
+          reduceCtorEq, false_or, Input.certificate.injEq] at hc <;>
+        subst hc <;> obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hp <;> exact hv
+    exact absurd (mem_between.mpr ⟨Nat.zero_le _, by have := (mem_between.mp hsig).2; omega⟩) hpf
+  · have h : (⟨k, by omega⟩ : Fin n).val ≤ k := Nat.le_refl k
+    simp only [faultyRun, h, ↓reduceIte]
+    rw [(run_vote_then_cert a (signersA n q) (nodup_between _ _ _) hlen a_runs.1 a_runs.2).2]
+    simp
+  · have h : ¬ (⟨k + 1, by omega⟩ : Fin n).val ≤ k := by simp
+    simp only [faultyRun, h, ↓reduceIte]
+    rw [(run_vote_then_cert b (signersA n q) (nodup_between _ _ _) hlen b_runs.1 b_runs.2).2]
+    simp
+
+/--
+The whole bound, for every `n`, `q` and `k`: every run with `k` distinct faulty validators is
+safe if and only if two quorums always meet on an honest validator (`n + k < 2q`) or at most one
+validator is honest (`n < k + 2`).
+-/
+theorem quorum_bound_complete {n q k : Nat} : SafeFor n q k ↔ n + k < 2 * q ∨ n < k + 2 := by
+  constructor
+  · intro hsafe
+    refine Classical.byContradiction fun hno => ?_
+    have h₁ : 2 * q ≤ n + k := by omega
+    have h₂ : k + 2 ≤ n := by omega
+    obtain ⟨faulty, inputs, u, v, hnd, hlen, hsig, hu, hv, ha, hb⟩ :
+        ∃ (faulty : List (Fin n)) (inputs : Fin n → List (Input n (Sg n))) (u v : Fin n),
+          faulty.Nodup ∧ faulty.length = k ∧
+          Unforgeable vf faulty q (fun _ => yes) initial inputs ∧
+          u ∉ faulty ∧ v ∉ faulty ∧
+          a ∈ (runNode vf q yes initial (inputs u)).executed ∧
+          b ∈ (runNode vf q yes initial (inputs v)).executed := by
+      by_cases hkq : k < q
+      · exact fork_without_quorum_intersection hkq h₁
+      · exact fork_with_faulty_quorum (by omega) h₂
+    exact a_b_conflict.2.2 (hsafe faulty hnd hlen _ vf (fun _ => yes) initial inputs hsig
+      u v hu hv a b ha hb a_b_conflict.1 a_b_conflict.2.1)
+  · rintro (hq | hn) faulty hnd hlen Sig verify auth s₀ inputs hsig u v hu hv e₁ e₂ he₁ he₂ hs hn'
+    · exact no_double_spend_q faulty (by omega) verify auth s₀ inputs hsig hu hv he₁ he₂ hs hn'
+    · -- At most one honest validator: `u` and `v` are the same node.
+      have huv : u = v := by
+        refine Classical.byContradiction fun hne => ?_
+        have hnd' : (u :: v :: faulty).Nodup := by
+          simp only [List.nodup_cons, List.mem_cons, not_or]
+          exact ⟨⟨hne, hu⟩, hv, hnd⟩
+        have := nodup_length_le_of_subset hnd' fun x _ => List.mem_finRange x
+        simp only [List.length_cons, List.length_finRange] at this
+        omega
+      subst huv
+      exact one_node_one_version verify (auth u) s₀ (inputs u) he₁ he₂ hs hn'
 
 /-! ## The two cases of `QuorumNonVacuity`, for every `f` -/
 
