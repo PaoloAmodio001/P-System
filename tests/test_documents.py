@@ -49,8 +49,8 @@ def sources() -> str:
         "benchmarks/*.py",
         "tests/*.py",
         "deploy/**/*",
-        "formal/lean/*.lean",
-        "formal/lean/PSystem/*.lean",
+        "lean-math/*.lean",
+        "tests/lean/*.lean",
     ):
         for path in ROOT.glob(pattern):
             if path.is_file() and path.name != Path(__file__).name:
@@ -99,7 +99,7 @@ def paths_in(text: str) -> set[str]:
 
 
 def resolves(path: str, document: str) -> bool:
-    candidates = [ROOT / path, ROOT / "docs" / path, ROOT / "formal" / "lean" / path, ROOT / "formal" / "lean" / "PSystem" / path]
+    candidates = [ROOT / path, ROOT / "docs" / path, ROOT / "lean-math" / path, ROOT / "tests" / "lean" / path]
     return any(candidate.exists() for candidate in candidates)
 
 
@@ -172,8 +172,8 @@ def test_the_count_of_theorems_sees_what_it_used_to_miscount():
 
 
 def test_the_count_of_theorems_in_the_preprint_is_the_real_one():
-    theorems = sum(theorems_in(path.read_text()) for path in (ROOT / "formal/lean/PSystem").glob("*.lean"))
-    modules = len(list((ROOT / "formal/lean/PSystem").glob("*.lean")))
+    theorems = sum(theorems_in(path.read_text()) for path in (ROOT / "lean-math").glob("*.lean"))
+    modules = len(list((ROOT / "lean-math").glob("*.lean")))
     text = (ROOT / "docs/paper/preprint.md").read_text()
     assert f"{theorems} theorems in {modules} modules" in text
 

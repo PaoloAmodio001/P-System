@@ -14,9 +14,8 @@ if ! python3 -m pytest -q -m "not slow"; then
     exit 1
 fi
 
-cd formal/lean || exit 1
-
-if ! lake build; then
+# The proofs, then the drivers of the differential tests.
+if ! { lake build && (cd tests/lean && lake build); }; then
     echo "pre-commit: lake build failed, nothing was committed" >&2
     exit 1
 fi

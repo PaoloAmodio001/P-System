@@ -6,7 +6,7 @@ nodes can vote, all that the faulty member can sign, all that can reach each nod
 hypothesis is tested too: with more than f faulty members the fork comes back.
 
 All of this is EMPIRICAL, for n = 4 and f = 1, through real Nodes. The theorem on the model
-is no_double_spend, in formal/lean/PSystem/QuorumSafety.lean.
+is no_double_spend, in lean-math/QuorumSafety.lean.
 """
 
 import itertools
@@ -153,7 +153,7 @@ def test_no_fork_for_any_vote_any_signature_and_any_delivery(tmp_path, faulty):
             name: QuorumCertificate(events[name], tuple(votes[name])) for name in "ab"
         }
         # A certificate of votes of round 0 decides with all four of them; with three it only
-        # prepares, and nothing runs on it alone (formal/lean/PSystem/QuorumRounds.lean).
+        # prepares, and nothing runs on it alone (lean-math/QuorumRounds.lean).
         prepared = {name for name in "ab" if len(votes[name]) >= QUORUM_OF_FOUR}
         assert len(prepared) <= 1, "two quorums: the counting itself would be wrong"
         valid = {name for name in "ab" if len(votes[name]) >= COMMITTEE.n}

@@ -47,7 +47,7 @@ from core.state import State
 from crypto.identity import Identity
 from network.quorum import QuorumReplica, SqliteVoteStore
 
-LEAN_DIR = Path(__file__).resolve().parent.parent / "formal" / "lean"
+LEAN_DIR = Path(__file__).resolve().parent.parent / "tests" / "lean"
 SEEDS = (
     [20261105, 20261106, 20261107] + [20280000 + extra for extra in range(1000)]
 )[: int(os.environ.get("PSYSTEM_DIFF_SEEDS", "3"))]

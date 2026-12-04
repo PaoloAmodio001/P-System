@@ -1,4 +1,4 @@
-"""A closure takes no votes (formal/lean/PSystem/QuorumReports.lean).
+"""A closure takes no votes (lean-math/QuorumReports.lean).
 
 An order of governance and any quorum of reports is a closure. Before this, one proposer that died at
 the wrong moment and one retry could stop the whole committee for good, and two proposers at once

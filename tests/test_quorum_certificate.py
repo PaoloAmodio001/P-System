@@ -1,6 +1,6 @@
 """Committee, votes and quorum certificates (core/attestation.py).
 
-QuorumCertificate.verify must follow certValid in formal/lean/PSystem/Quorum.lean:
+QuorumCertificate.verify must follow certValid in lean-math/Quorum.lean:
 pairwise distinct signers, at least 2f+1 of them, and every signature valid.
 """
 

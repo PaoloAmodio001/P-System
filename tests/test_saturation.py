@@ -36,6 +36,7 @@ from network.quorum import (
     SqliteVoteStore,
 )
 from network.secure_transport import SecureTransport
+from tests.deadline import finishes_within
 
 SENDER = Identity.create()
 ALICE = SENDER.identity_id
@@ -170,9 +171,10 @@ def test_one_address_does_not_push_out_another(tmp_path):
         assert wait_until(
             lambda: len(controller._pending) == 4 + controller.MAX_PENDING_PER_ADDRESS
         )
-        time.sleep(0.2)
+        # The pending count reaches its limit while most of the loud connections still wait to be
+        # accepted: a fixed pause read them before the server had come to them, on a busy machine.
+        assert wait_until(lambda: sum(not is_open(connection) for connection in loud) >= 80)
         assert all(is_open(connection) for connection in quiet)
-        assert sum(not is_open(connection) for connection in loud) >= 80
     finally:
         for connection in (*quiet, *loud):
             connection.close()
@@ -474,8 +476,15 @@ def test_a_halt_empties_what_waits(tmp_path):
 def test_what_waits_further_on_costs_nothing_for_a_new_certificate(tmp_path, monkeypatch):
     # Before: each new certificate tried all of them, with a read of the disk for each.
     driver = driver_at(tmp_path / "a.sqlite")
-    for nonce in range(1, 2001):
-        driver._accept(certificate(transfer(nonce, sender="stuck")))
+    waiting = [certificate(transfer(nonce, sender="stuck")) for nonce in range(1, 2001)]
+
+    def accept_all():
+        for item in waiting:
+            driver._accept(item)
+
+    # The mutation that tries all of them again on each certificate takes minutes here, not a
+    # wrong answer: the deadline says so. The certificates are signed before, outside of it.
+    finishes_within(20, accept_all)
     calls = []
     real = driver.replica.handle_certificate
     monkeypatch.setattr(
@@ -483,7 +492,7 @@ def test_what_waits_further_on_costs_nothing_for_a_new_certificate(tmp_path, mon
         "handle_certificate",
         lambda item: calls.append(item) or real(item),
     )
-    driver._accept(certificate(transfer(0)))
+    finishes_within(10, driver._accept, certificate(transfer(0)))
     assert len(calls) == 1
     assert driver.replica.state.nonce(ALICE) == 1
 

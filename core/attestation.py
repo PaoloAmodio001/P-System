@@ -52,7 +52,7 @@ class Attestation:
 
 
 # Quorum mode: docs/FORMAL-SPECIFICATION.md, section 13.1. The model is in
-# formal/lean/PSystem/Quorum.lean; the link between the two is empirical.
+# lean-math/Quorum.lean; the link between the two is empirical.
 
 VOTE_DOMAIN = b"P-SYSTEM/QUORUM-VOTE/v1\0"
 # Votes of a round after the first, precommits and reports of a round. The tags differ within
@@ -136,7 +136,7 @@ class Committee:
     previous_id: str = ""
     # The optional configuration of decision D2: 5f+1 members, a quorum of 4f+1, and a closure that
     # locks only what at least 2f+1 reported, so a nonce with its votes split is free again.
-    # formal/lean/PSystem/QuorumUnlock.lean. A next committee keeps it.
+    # lean-math/QuorumUnlock.lean. A next committee keeps it.
     unlock: bool = False
 
     def __post_init__(self) -> None:
@@ -379,7 +379,7 @@ class QuorumCertificate:
     - `precommit`, round `r`: precommits on a prepare certificate of round `r`. With `2f+1` it
       decides the event.
 
-    A prepare certificate alone does not decide: formal/lean/PSystem/QuorumRounds.lean.
+    A prepare certificate alone does not decide: lean-math/QuorumRounds.lean.
     """
 
     event: Transfer
@@ -658,7 +658,7 @@ def guilty_members(
     return tuple(committee.members[validator] for validator in sorted(common))
 
 
-# A chain of committees: formal/lean/PSystem/QuorumEpochs.lean. An epoch ends in two steps,
+# A chain of committees: lean-math/QuorumEpochs.lean. An epoch ends in two steps,
 # all of them signed: governance orders it, a quorum of the committee reports its votes and
 # stops voting, and those reports are the closure. Governance can only order: what the
 # next committee must respect comes from the reports, and nobody chooses it.
@@ -927,7 +927,7 @@ class EpochClosure:
     An order of governance and the reports of a quorum. Nothing else: two nodes can hold different
     closures of one epoch, with different locks and the same next committee. `order_unique` says
     one order can have a quorum of reports, and `no_double_spend_any_closures` that the locks need
-    not agree: formal/lean/PSystem/QuorumReports.lean.
+    not agree: lean-math/QuorumReports.lean.
     """
 
     change: EpochChange
@@ -1032,7 +1032,7 @@ class ClosureHeader:
         )
 
 
-# Snapshots: formal/lean/PSystem/QuorumSnapshot.lean. A snapshot says that with these events the state
+# Snapshots: lean-math/QuorumSnapshot.lean. A snapshot says that with these events the state
 # is this. It is a fact and not a choice, so there is no vote lock on it, and two of them can both be
 # true. Which events: under `state.nonces` for each sender, which `no_double_spend` makes one set.
 

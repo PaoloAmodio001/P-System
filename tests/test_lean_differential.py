@@ -1,6 +1,6 @@
 """Differential test: Python StateDeriver vs the Lean model `derive`.
 
-The Lean model (formal/lean/PSystem/Derive.lean) carries the convergence
+The Lean model (lean-math/Derive.lean) carries the convergence
 theorems (Convergence, Soundness, Completeness, Agreement). This test checks,
 on random histories, that the Python implementation computes the same result
 as that model: the same balances and nonces, or a rejection in both.
@@ -23,7 +23,7 @@ from core.derive import StateDeriver
 from core.event import Transfer
 from core.state import State
 
-LEAN_DIR = Path(__file__).resolve().parent.parent / "formal" / "lean"
+LEAN_DIR = Path(__file__).resolve().parent.parent / "tests" / "lean"
 ACCOUNTS = ["alice", "bob", "carol", "dave"]
 CASES = 3000
 SEED = 20261103

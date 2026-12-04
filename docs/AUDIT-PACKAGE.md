@@ -21,7 +21,7 @@ The Lean model is the specification. An honest validator votes when `auth && vot
 | `network/remote_signer.py`, `crypto/identity.py` | `SignerGuard.permit`, encrypted keys | Where the keys are |
 | `sdk/client.py` | `Wallet`, `ChainVerifier` | What a client believes |
 | `core/state.py`, `core/derive.py` | `State`, `StateDeriver` | The state as a function of the events |
-| `formal/lean/PSystem/` | All | The model, and whether it is the right one |
+| `lean-math/` | All | The model, and whether it is the right one |
 
 The historical mode without a committee (`Node(quorum=None)`) has been removed, with the modules of `core/` that only it used.
 
@@ -94,9 +94,10 @@ git clone https://github.com/PaoloAmodio001/P-System2 && cd P-System2
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 
-# The proofs. The version of Lean is in formal/lean/lean-toolchain.
-cd formal/lean && lake build
-grep -rnE '\b(sorry|admit|axiom|opaque|native_decide)\b' PSystem PSystem.lean    # must print nothing
+# The proofs. The version of Lean is in lean-toolchain.
+lake build
+grep -rnE '\b(sorry|admit|axiom|opaque|native_decide)\b' lean-math    # must print nothing
+cd tests/lean && lake build   # the drivers of the differential tests
 lake env lean AuditPSystem.lean > audit.log && python ../../scripts/check_axioms.py audit.log   # only propext, Quot.sound, Classical.choice
 cd ../..
 
@@ -136,7 +137,7 @@ A failed mutation run says which line and which test. A differential that diverg
 **The model.**
 
 7. Do `Certified`, `ViewChain`, `UnlockChain` and `Unforgeable` describe what the Python code gives? Is any of them stronger than it should be?
-8. Could a theorem hold only because a hypothesis is empty? Most have a non-vacuity witness in `formal/lean/PSystem/` (listed in `docs/PROOF-OBLIGATIONS.md`); `InstalledClosures`, `UnlockChain` and `SingleVersion` have none there. `ChainValid`, `ViewChain`, `InstalledClosures` and `UnlockChain` range over infinite chains in which every epoch closes, which a finite run does not satisfy literally: extending a finite run (closing its last epoch, then empty epochs) is argued by hand, not proved.
+8. Could a theorem hold only because a hypothesis is empty? Most have a non-vacuity witness in `lean-math/` (listed in `docs/PROOF-OBLIGATIONS.md`); `InstalledClosures`, `UnlockChain` and `SingleVersion` have none there. `ChainValid`, `ViewChain`, `InstalledClosures` and `UnlockChain` range over infinite chains in which every epoch closes, which a finite run does not satisfy literally: extending a finite run (closing its last epoch, then empty epochs) is argued by hand, not proved.
 9. What would be the cheapest way to narrow the gap between model and code?
 
 **The code.**

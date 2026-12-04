@@ -64,13 +64,13 @@ client.wait_final(signed.transfer, ChainVerifier(genesis.committee, genesis.gove
 Stop it with `docker compose down --rmi local` and delete `/tmp/psystem-demo`. Without containers: `docs/OPERATIONS.md`.
 
 Checks: `pytest -q -m "not slow"` (minutes), `pytest -q` (mutations and differential tests against Lean, about an hour),
-`cd formal/lean && lake build` (needs [elan](https://github.com/leanprover/elan)), then in `formal/lean`
+`lake build` (needs [elan](https://github.com/leanprover/elan)), then in `tests/lean`
 `lake env lean AuditPSystem.lean > audit.log && python ../../scripts/check_axioms.py audit.log`.
 
 ## What is proved in Lean
 
-About the model in `formal/lean/`, with at most `f` faulty validators per committee and unforgeable signatures. Only the
-three standard axioms of Lean are used, for all 276 theorems; `scripts/check_axioms.py` checks it.
+About the model in `lean-math/`, with at most `f` faulty validators per committee and unforgeable signatures. Only the
+three standard axioms of Lean are used, for all 296 theorems; `scripts/check_axioms.py` checks it.
 
 | Theorem | Statement | Status |
 |---|---|---|
@@ -85,11 +85,12 @@ three standard axioms of Lean are used, for all 276 theorems; `scripts/check_axi
 | `derive_knowledge_invariant`, `derive_perm_invariant` | Same events, same result, whatever the order of arrival | FORMAL |
 | `convergence_after_exchange` | Two honest nodes that receive each other's logs reach the same state | FORMAL |
 | `conflict_identifies_faulty` | Two valid certificates in conflict name at least `f+1` faulty signers | FORMAL |
+| `quorum_bound_complete`, `fork_with_quorum_2f` | With `k` faulty validators out of `n`, every run is safe if and only if `n + k < 2q` or at most one validator is honest: for every `f`, quorum `2f` or `f+1` faulty validators give a fork between honest nodes | FORMAL |
 | `no_double_spend_across_epochs` | Across a chain of committees, two different events for one `(sender, nonce)` never both get a certificate (certification, not execution) | FORMAL |
 | `closure_preserves_certified`, `order_unique` | What is certified in an epoch is locked in the next; one next committee per epoch | FORMAL |
 | `resume_is_derive`, `no_double_spend_views` | A restart from a snapshot reaches the derived state; pruning locks under a floor keeps safety | FORMAL |
 | `no_double_spend_with_unlock`, `split_lock_ambiguous_general` | With the optional `n = 5f+1`, freeing a split nonce loses no certified event; with `3f+1` no such rule exists | FORMAL |
-| `old_certificate_outside_locks_refused`, `old_keys_no_double_spend` | A certificate of an ended committee counts only for an event in the locks | CONDITIONAL: the locks hold one version of each spend |
+| `accepted_complete`, `old_keys_no_double_spend` | A certificate of an ended committee counts only for an event in the locks, every real one is there, and stolen keys of ended committees give no conflict | CONDITIONAL: the locks hold one version of each spend |
 | `asset_supply_conserved` | Transfers that stay inside one asset keep its supply | CONDITIONAL: every event stays inside or outside the asset (the rule of `auth`) |
 | `honest_sender_certifies` | `q` honest validators that receive one version vote for it, and their votes form a certificate | CONDITIONAL: delivery is assumed, and nobody gathering the votes is modelled |
 

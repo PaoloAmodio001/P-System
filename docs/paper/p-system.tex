@@ -29,7 +29,7 @@ synchrony. The decisions of the running node (the vote lock, the execution of a 
 a round) are the definitions of the model compiled to a shared library, with theorems that what the
 Python around them passes is enough. That Python is tested and not proved. We report fault campaigns on
 four virtual machines of one host, a liveness failure they found, and its correction.
-Every theorem named here is in \code{formal/lean/PSystem}, every number in a file of the repository,
+Every theorem named here is in \code{lean-math}, every number in a file of the repository,
 and \code{tests/test\_documents.py} checks both.
 \end{abstract}
 
@@ -66,7 +66,7 @@ no longer votes.
 \section{What is proved}
 
 All of this is about the model. There is no \code{sorry}, \code{admit}, \code{axiom}, \code{opaque}
-or \code{native\_decide}, and \code{formal/lean/AuditPSystem.lean} prints only \code{propext},
+or \code{native\_decide}, and \code{tests/lean/AuditPSystem.lean} prints only \code{propext},
 \code{Quot.sound} and \code{Classical.choice} for each of 276 theorems in 28 modules. Signatures are
 parameters, and \code{Unforgeable} is a hypothesis about a run: nothing here is about Ed25519 or SHA-256.
 

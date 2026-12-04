@@ -1,6 +1,6 @@
 """Durable votes (network/quorum/).
 
-record_vote must follow voteAllowed in formal/lean/PSystem/Quorum.lean, and what
+record_vote must follow voteAllowed in lean-math/Quorum.lean, and what
 it accepted must survive the death of the process.
 
 Limit of these tests: SIGKILL ends the process but not the operating system, so

@@ -1,4 +1,4 @@
-"""A chain of committees (formal/lean/PSystem/QuorumEpochs.lean).
+"""A chain of committees (lean-math/QuorumEpochs.lean).
 
 The rules, without a network: governance orders, a quorum reports and stops voting, the
 committee certifies one closure, and the locks bind the next committee. The messages pass

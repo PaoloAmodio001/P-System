@@ -1,6 +1,6 @@
 """The optional configuration of decision D2: 5f+1 members, a quorum of 4f+1, unlocking at the end of an epoch.
 
-The rule is in formal/lean/PSystem/QuorumUnlock.lean, compared with Python in
+The rule is in lean-math/QuorumUnlock.lean, compared with Python in
 tests/test_unlock_differential.py. Here is what it does for a node, with messages passed by hand and on real
 nodes: a split nonce is free in the next epoch, and a certified event never is.
 """

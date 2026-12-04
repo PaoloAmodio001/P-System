@@ -1,4 +1,4 @@
-"""Check the output of formal/lean/AuditPSystem.lean: only the three standard axioms, and every theorem seen.
+"""Check the output of tests/lean/AuditPSystem.lean: only the three standard axioms, and every theorem seen.
 
     lake env lean AuditPSystem.lean > audit.log && python ../../scripts/check_axioms.py audit.log
 

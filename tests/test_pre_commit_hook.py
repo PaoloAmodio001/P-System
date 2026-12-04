@@ -35,7 +35,7 @@ def _git(repository: Path, *arguments: str, env: dict | None = None):
 def repository(tmp_path):
     repo = tmp_path / "repo"
     (repo / "scripts").mkdir(parents=True)
-    (repo / "formal" / "lean").mkdir(parents=True)
+    (repo / "tests" / "lean").mkdir(parents=True)
     (repo / "scripts" / "pre-commit").write_text(HOOK)
     (repo / "scripts" / "install_hooks.sh").write_text(INSTALLER)
     assert _git(repo, "init", "-q").returncode == 0
@@ -114,7 +114,7 @@ def test_a_hook_that_exists_is_not_overwritten(repository):
     "old,pytest_code,lake_code",
     [
         ('if ! python3 -m pytest -q -m "not slow"; then', 1, 0),
-        ("if ! lake build; then", 0, 1),
+        ("if ! { lake build && (cd tests/lean && lake build); }; then", 0, 1),
     ],
 )
 def test_a_hook_without_the_check_lets_a_bad_commit_through(

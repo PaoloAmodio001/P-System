@@ -10,7 +10,7 @@ def check_supply_conservation(event: Transfer) -> None:
     """
     Raise SupplyViolation if the event crosses declared asset account sets. A check on input, for the
     API. The protocol has the same rule in `auth` (`is_authorized_transfer`, `stays_in_one_asset`), as
-    the model does: derivation and execution do not look at assets (formal/lean/PSystem/QuorumAssets.lean).
+    the model does: derivation and execution do not look at assets (lean-math/QuorumAssets.lean).
     """
     sender_asset = account_asset(event.sender)
     receiver_asset = account_asset(event.receiver)

@@ -1,6 +1,6 @@
 """Differential test: Python QuorumReplica vs the Lean model runNode.
 
-The Lean model (formal/lean/PSystem/Quorum.lean) carries the theorems
+The Lean model (lean-math/Quorum.lean) carries the theorems
 no_double_spend, state_is_derive and convergence_after_exchange. This test checks,
 on random adversarial inputs, that the replica does what runNode does: after EACH
 input, the same votes, the same executed events in the same order, and the same

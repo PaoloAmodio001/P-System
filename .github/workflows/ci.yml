@@ -14,7 +14,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -30,14 +30,14 @@ jobs:
         with:
           path: |
             ~/.elan
-          key: ${{ runner.os }}-lean-toolchain-${{ hashFiles('formal/lean/lean-toolchain') }}
+          key: ${{ runner.os }}-lean-toolchain-${{ hashFiles('lean-toolchain') }}
 
       # Install toolchain directly from releases.lean-lang.org (avoids elan/GitHub
       # release-asset 504s). Note: releases.lean-lang.org may redirect to GitHub.
       - name: Install Lean
         run: |
           set -euo pipefail
-          tc="$(tr -d '\r\n' < formal/lean/lean-toolchain)"
+          tc="$(tr -d '\r\n' < lean-toolchain)"
           version="${tc#leanprover/lean4:}"          # e.g. v4.34.1
           ver="${version#v}"                         # e.g. 4.34.1
           name="${tc//\//--}"; name="${name//:/---}" # elan toolchain dir name
@@ -63,22 +63,24 @@ jobs:
           echo "$dest/bin" >> "$GITHUB_PATH"
 
       - name: Build the proofs
-        working-directory: formal/lean
+        run: lake build
+
+      - name: Build the drivers of the differential tests
+        working-directory: tests/lean
         run: lake build
 
       # The node calls the compiled core (network/quorum/lean_core.py): the shared library is built here.
       - name: Build the Lean core of the node
-        working-directory: formal/lean
         run: lake build PSystem:shared
 
       # lake build accepts sorry with a warning, and a theorem can rest on a new axiom.
       - name: Refuse shortcuts in the proofs
-        working-directory: formal/lean
         run: |
-          if grep -rnE '\b(sorry|admit|axiom|opaque|native_decide)\b' PSystem PSystem.lean; then
+          if grep -rnE '\b(sorry|admit|axiom|opaque|native_decide)\b' lean-math; then
             echo "A forbidden keyword is in the proofs" >&2
             exit 1
           fi
+          cd tests/lean
           lake env lean AuditPSystem.lean > audit.log
           python ../../scripts/check_axioms.py audit.log
 
@@ -128,14 +130,14 @@ jobs:
         with:
           path: |
             ~/.elan
-          key: ${{ runner.os }}-lean-toolchain-${{ hashFiles('formal/lean/lean-toolchain') }}
+          key: ${{ runner.os }}-lean-toolchain-${{ hashFiles('lean-toolchain') }}
 
       # Install toolchain directly from releases.lean-lang.org (avoids elan/GitHub
       # release-asset 504s). Note: releases.lean-lang.org may redirect to GitHub.
       - name: Install Lean
         run: |
           set -euo pipefail
-          tc="$(tr -d '\r\n' < formal/lean/lean-toolchain)"
+          tc="$(tr -d '\r\n' < lean-toolchain)"
           version="${tc#leanprover/lean4:}"          # e.g. v4.34.1
           ver="${version#v}"                         # e.g. 4.34.1
           name="${tc//\//--}"; name="${name//:/---}" # elan toolchain dir name
@@ -161,12 +163,14 @@ jobs:
           echo "$dest/bin" >> "$GITHUB_PATH"
 
       - name: Build the proofs
-        working-directory: formal/lean
+        run: lake build
+
+      - name: Build the drivers of the differential tests
+        working-directory: tests/lean
         run: lake build
 
       # The node calls the compiled core (network/quorum/lean_core.py): the shared library is built here.
       - name: Build the Lean core of the node
-        working-directory: formal/lean
         run: lake build PSystem:shared
 
       - name: Run the differentials with 15 seeds

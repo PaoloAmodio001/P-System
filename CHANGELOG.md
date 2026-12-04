@@ -5,9 +5,21 @@ version can be taken by mistake.
 
 ## Unreleased
 
+- **The bound of the quorum is exact, for every committee.** `lean-math/QuorumTightness.lean` (20 theorems):
+  with `k` faulty validators out of `n`, every run is safe if and only if `n + k < 2q` or at most one validator is
+  honest (`quorum_bound_complete`); when `2q ≤ n + k` a run with no forged signature makes two honest nodes execute
+  two versions of one spend (`fork_without_quorum_intersection`, `fork_with_faulty_quorum`). The forks with quorum `2f` and with `f+1` faulty validators, which were
+  witnesses for `n = 4` only, now hold for every `f ≥ 1`. No existing statement changed.
+- **Tests that stopped under a mutation now fail in time.** `tests/deadline.py`: five mutations were detected only by
+  the two-minute limit of the mutation runner; the calls they block now have a deadline of 10 to 20 seconds.
+- **The Lean proofs are in `lean-math/`, and nothing else is.** The 28 modules of the model, which were in
+  `formal/lean/PSystem/`, are now files of `lean-math/`, imported by their own name (`import Quorum`). The Lake
+  configuration is at the root (`lake build`); the drivers of the differential tests and the axiom audit are the Lake
+  package `tests/lean/`; the archived proofs are in `archive/lean/`. No statement, definition or proof changed. The
+  shared library is `.lake/build/lib/libPSystem_PSystem.so`. See `docs/LEAN.md`.
 - **Events with data.** An optional canonical JSON field `data`, bound into the id and the signature;
   empty data leaves every existing id unchanged. Mission records (`sdk/mission.py`), `GET /v1/records`,
-  and `formal/lean/PSystem/QuorumPayload.lean` (7 theorems). See `docs/MISSION-RECORDS.md`.
+  and `lean-math/QuorumPayload.lean` (7 theorems). See `docs/MISSION-RECORDS.md`.
 - **A satcom digital-thread example.** `examples/satcom_digital_thread.py`: suppliers, prime and test
   facility certify records on four nodes, an auditor rebuilds the chain. See `docs/SATCOM-DIGITAL-THREAD.md`.
 - **What it is for.** A section of the README says that the protocol does not depend on the application, with

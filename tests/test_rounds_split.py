@@ -1,4 +1,4 @@
-"""The stall of a split vote, and the rounds that end it (formal/lean/PSystem/QuorumRounds.lean).
+"""The stall of a split vote, and the rounds that end it (lean-math/QuorumRounds.lean).
 
 Four validators, `f = 1`. A sender signs two versions of nonce 0, and two validators see one first
 and two the other: round 0 gives two votes to each, no version reaches the `2f+1 = 3` of a

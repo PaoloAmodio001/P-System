@@ -13,7 +13,7 @@ What each run reports, to fill in with its raw JSON or JSONL attached:
 | Hardware | CPU, cores and logical CPUs, RAM if known, disk and file system |
 | Operating system and kernel | |
 | Python version | `python3 --version` |
-| Lean and Lake versions | `lake --version` (in `formal/lean/` when it matters) |
+| Lean and Lake versions | `lake --version` (in the root of the repository, where `lean-toolchain` is) |
 | Network | localhost with real TLS between processes, containers with netem, virtual machines, separate hosts |
 | Workload | nodes, f and quorum, events, batch, senders, duration |
 | Exact command | the whole command with its arguments |

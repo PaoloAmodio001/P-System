@@ -23,7 +23,7 @@ test, see below).
 ## Main result: convergence of the state derivation
 
 Modules `Derive`, `Convergence`, `Soundness`, `Completeness` and
-`Agreement` in `formal/lean/PSystem/` (2026-11-03). `derive` is an
+`Agreement` in `lean-math/` (2026-11-03). `derive` is an
 executable model of the Python `StateDeriver` after commit `538ee51`:
 among the causally ready events, run the one with the smallest id that
 is currently executable; reject the batch if none can run.
@@ -64,7 +64,7 @@ Scope and limits of this result:
 
 ## Byzantine safety in quorum mode (part of O7)
 
-Module `QuorumSafety` in `formal/lean/PSystem/` (2026-11-03), on the model in
+Module `QuorumSafety` in `lean-math/` (2026-11-03), on the model in
 `Quorum`.
 
 | Theorem | Statement | Status |
@@ -112,6 +112,21 @@ properties:
 | `fork_with_faulty_receiver` | With the other hypotheses holding, the conclusion fails for a faulty receiver, so `hu` and `hv` are needed | FORMAL (witness, `f = 1`) |
 | `authorization_needs_unforgeable` | With a forged signature, an honest node executes an event that the check `auth` refuses | FORMAL (witness, `f = 1`) |
 
+The bound is exact for every size of committee, in module `QuorumTightness`. These are general
+results, not witnesses on one instance:
+
+| Theorem | Statement | Status |
+|---|---|---|
+| `fork_without_quorum_intersection` | For every `n`, `q` and `k < q` with `2q ≤ n + k`, a run with `k` distinct faulty validators satisfies `Unforgeable`, and two honest nodes execute two versions of one spend | FORMAL (model) |
+| `quorum_bound_exact` | With `k < q` faulty validators, every run is safe (`SafeFor`: quantified over signatures, `auth`, initial state and inputs) if and only if `n + k < 2q`. One direction is `no_double_spend_q` | FORMAL (model) |
+| `fork_with_quorum_2f`, `fork_with_f_plus_one_faults` | The two witnesses above, for every `f ≥ 1` with `n = 3f+1`: quorum `2f`, and `f+1` faulty validators with quorum `2f+1` | FORMAL (model) |
+| `fork_with_faulty_quorum` | With `q ≤ k` and `n ≥ k + 2`, the faulty validators sign two versions alone, `Unforgeable` holds, and two honest nodes fork | FORMAL (model) |
+| `one_node_one_version`, `run_same_key` | One honest node never executes two versions of a spend, for any quorum: the nonce check, along an executable run | FORMAL (model); about one node, not a safety result |
+| `quorum_bound_complete` | For every `n`, `q`, `k`: every run is safe if and only if `n + k < 2q` or at most one validator is honest (`n < k + 2`) | FORMAL (model) |
+
+The runs use symbolic signatures (the signer and the id of the event) and the events `a`, `b` of
+`QuorumExamples`.
+
 ### Rounds: a split vote is decided (`QuorumRounds`)
 
 Module `QuorumRounds` (2026-11-10). One key, `n = 3f+1`, an arbitrary list of inputs per honest
@@ -130,7 +145,7 @@ validator, faulty validators unconstrained, `Unforgeable` as above for each phas
 
 The Python node does not reimplement the step of a validator: it calls `step`, `choose`,
 `justified` and `leader` of this module, compiled with `lake build PSystem:shared`
-(`PSystem/Core.lean`, `network/quorum/lean_core.py`). What is trusted around them is the JSON
+(`lean-math/Core.lean`, `network/quorum/lean_core.py`). What is trusted around them is the JSON
 codec of `Core.lean`, the Lean compiler and runtime, `ctypes`, and the Python that verifies
 signatures, keeps the store and sends the messages: `EMPIRICAL`, by `tests/test_rounds_split.py`
 and the differentials.
@@ -154,7 +169,8 @@ The node calls, compiled with `lake build PSystem:shared` (`network/quorum/lean_
 |---|---|---|
 | `step_certificate` | The execution of a certificate in `Quorum.step` is `executes`, with each signature replaced by the result of checking it | FORMAL |
 | `executes_local` | `executes` reads the state only at the sender and the receiver, and the executed ids only at the event and its parents | FORMAL |
-| `apply_local`, `apply_elsewhere` | `ApplyEvent` on the rows of those two accounts gives what it gives on the whole state, and changes no other account | FORMAL |
+| `apply_local` | `ApplyEvent` on the rows of those two accounts gives what it gives on the whole state | FORMAL |
+| `apply_elsewhere` | `ApplyEvent` changes no other account | TRIVIAL: `simp` on the definition of `ApplyEvent`; listed because the boundary with Python relies on it |
 | `voteAllowed_local` | The vote lock reads only the votes with the key or the id of the event, which is what the SQL of the store selects | FORMAL |
 | `execValue_json`, `voteValue_json` | On the JSON encoding of any argument, the exported function returns the encoding of the model's answer (`execRequest_json`, `voteRequest_json`: decoding inverts encoding) | FORMAL |
 
@@ -211,16 +227,17 @@ sender can leave its account blocked.
 | `Basic` | `Event`, `State`, `Executable`, `ApplyEvent`, `ApplyEvents` |
 | `CausalOrder` | `R17Ready` (parents already processed), `ValidSequence` |
 | `Derive` | executable model of `StateDeriver`; specification `ValidExecution` |
+| `DeriveExamples` | concrete runs used as witnesses, with executable `#guard` checks |
 | `Convergence`, `Soundness`, `Completeness`, `Agreement` | the main result above |
-| `DeriveExamples` | executable `#guard` checks (not theorems) |
 | `Backoff` | arithmetic of the retry delay in `network/node.py` |
 | `Quorum` | quorum model for O7: certificates, vote lock, node transitions, `Unforgeable`; definitions only |
-| `QuorumExamples` | executable `#guard` checks of `Quorum` (not theorems) |
+| `QuorumExamples` | executable `#guard` checks of `Quorum` (not theorems), and the runs of the witnesses |
 | `QuorumSafety` | Byzantine safety result above |
-| `QuorumNonVacuity` | witnesses for the hypotheses of `no_double_spend` (`n = 4`) |
+| `QuorumNonVacuity` | witnesses for the hypotheses of `no_double_spend` (`n = 4`); the general forks are in `QuorumTightness` |
 | `QuorumDerive` | link between the quorum model and `derive` |
 | `QuorumConvergence` | convergence after exchanging logs |
 | `QuorumThresholds` | any quorum, who is to blame, what a report can tell |
+| `QuorumTightness` | the bound `n + \|F\| < 2q` is exact, for every `n`, `q` and `\|F\|` |
 | `QuorumEpochs` | a chain of committees, reports and locks |
 | `QuorumEpochsNonVacuity` | witnesses for thresholds and epochs |
 | `QuorumLiveness` | an honest sender gets a certificate, given delivery |
@@ -229,12 +246,16 @@ sender can leave its account blocked.
 | `QuorumSnapshot` | restarting from a snapshot, floors, validators with different locks |
 | `QuorumReports` | a closure needs no votes: a lock on the order, and any quorum of reports |
 | `QuorumUnlock` | unlocking with `n = 5f+1` for every `f`, and why it fails with `n = 3f+1` |
+| `QuorumRounds` | rounds for one `(sender, nonce)`: `decisions_agree`, `good_round_decides` |
+| `QuorumPayload` | data carried by events, bound through the event id |
+| `CoreExec` | the vote lock and the execution of a certificate on the arguments Python passes |
+| `Core` | the functions compiled into the shared library the node calls |
 
-- 28 modules, 276 theorem declarations, about 6300 lines. `formal/lean/QuorumCheck.lean` and `formal/lean/EpochCheck.lean` are test drivers, not part
+- 29 modules in `lean-math/`, 296 theorem declarations, about 7000 lines. The Lean tests are in `tests/lean/`, a separate Lake package: the drivers of the differential tests and the axiom audit, not part
   of the proofs.
 - `lake build`: passing, with `autoImplicit` off. No `sorry`, `admit`, `axiom`,
   `opaque` or `native_decide`.
-- `formal/lean/AuditPSystem.lean` prints the axioms of every theorem; all
+- `tests/lean/AuditPSystem.lean` prints the axioms of every theorem; all
   use only `propext`, `Quot.sound` and `Classical.choice`.
 
 Apart from the main results, the theorems are supporting lemmas, plus
@@ -267,9 +288,10 @@ Modules `QuorumThresholds` and `QuorumEpochs`, witnesses in `QuorumEpochsNonVacu
 | `honest_sender_certifies` | If `q` honest validators receive one version of an event and see no conflicting request that passes their check, each votes for it and their signatures form a valid certificate | FORMAL (model), with delivery as a hypothesis; not unconditional liveness |
 | `certificate_executes` | A valid certificate for an event that can run on the state of a node is executed | FORMAL (model) |
 
-| `old_certificate_outside_locks_refused`, `accepted_complete` | A node takes a certificate of an ended committee only for an event in its locks, and every real one is there | FORMAL (model) |
+| `old_certificate_outside_locks_refused` | A node takes a certificate of an ended committee only for an event in its locks | TRIVIAL: a case split on the definition of `AcceptedAt`, which is the rule itself |
+| `accepted_complete` | Every certificate that really formed in an ended epoch is in the locks, so it stays accepted | FORMAL (model) |
 | `old_keys_no_double_spend` | With all keys of ended committees stolen, two accepted events of a sender that signed one version are the same event | FORMAL (model) |
-| `two_versions_in_locks_both_accepted` | The limit of the above: a sender that signed two versions | FORMAL (model) |
+| `two_versions_in_locks_both_accepted` | The limit of the above: a sender that signed two versions | TRIVIAL: built from the definition of `AcceptedAt`; it shows where `SingleVersion` is used, not a property |
 | `order_unique` | Two orders cannot both have a quorum of reports, so one committee follows each epoch | FORMAL (model) |
 | `no_double_spend_any_closures` | No double spend where each validator installed its own closure of each epoch | FORMAL (model) |
 | `one_order_never_blocks` | With one order, any quorum a proposer reaches can report for it | FORMAL (model), delivery as a hypothesis |
@@ -307,7 +329,10 @@ Hypotheses that remain, in `no_double_spend_across_epochs`:
   liveness or complete Byzantine fault tolerance.
 - There is no unconditional liveness theorem: `honest_sender_certifies` assumes delivery.
 - Gathering the signatures is not modelled. Python asks again for what has no certificate, and a certificate that reached nobody comes with synchronization: both EMPIRICAL (`tests/test_stuck_event.py`). A repeated request is one more input, which `voteLock_runNode` and `no_double_spend` already allow.
-- Epochs and thresholds are compared with Python only by tests, with no differential against Lean.
+- Epochs and thresholds are compared with Python by differential D (`tests/test_epoch_differential.py`, against
+  `runEpoch`, `reportOf` and `lockAllows`) and differential E (`tests/test_unlock_differential.py`, against
+  `thresholdLocks`). Both are `EMPIRICAL`; neither compares the verification of closures, which the model leaves to
+  `ChainValid`.
 - Relevance, decision invariance and reconciliation are not modelled
   (obligations O3 and O4 below are `OPEN`).
 
@@ -331,11 +356,11 @@ dependencies. An earlier version of this table counted these theorems
 as genuine (R17: 21, `Refinement.lean`: 4); that was wrong.
 
 The removed model is kept, unchanged and buildable, as a separate Lake
-project in `archive/formal-lean-pre-cleanup/` (restored on 2026-12-02 from
+project in `archive/lean/previous-model/` (restored on 2026-12-02 from
 tag `pre-lean-cleanup`). `QuorumClosureRetry.lean`, removed by `a7ef3c0`
 when the retry of a closure moved to `QuorumReports.lean`, is in
-`archive/formal-lean-closure-retry/` and builds against the current model.
-Neither carries a label: the labels in this file apply to `formal/lean`.
+`archive/lean/closure-retry/` and builds against the current model.
+Neither carries a label: the labels in this file apply to `lean-math`.
 
 ### Defect of `CausalBefore` (shared by Basic, R17 and Refinement)
 
@@ -344,9 +369,13 @@ go through events outside the list. For a parent id `p` of `e`, the
 outside event `x` with id `p` and parents `[e.id]` gives the cycle
 `e → x → e`; and closure under `DirectParent` would require every event
 with id `p`, infinitely many, to be in a finite list. Machine-checked
-against commit `e10f4a4` (`acyclic_forces_no_parents`,
-`parent_closed_forces_no_parents`; `TopologicalOrder` implies `Acyclic`
-by `R1_5_topological_order_implies_acyclicity`). The current model does
+on the definitions of tag `pre-lean-cleanup` (commit `e10f4a4`) in
+`archive/lean/previous-model/PSystem/CausalBeforeDefect.lean`
+(`acyclic_forces_no_parents`, `parent_closed_forces_no_parents`, and
+`topological_order_forces_no_parents`, through
+`R1_5_topological_order_implies_acyclicity`). Until 2026-12-03 this
+sentence named the first two theorems, but they were not in the
+repository. The current model does
 not use these definitions: causality is `R17Ready` on processed ids.
 
 ### P01–P16
@@ -487,24 +516,33 @@ say that honest nodes see the same messages.
 `ASSUMPTION`, stated in the theorems: signatures cannot be forged. Signing
 is idealised; nothing is proved about Ed25519 or SHA-256.
 
-Status: done for the Lean model (sections above); the witnesses cover only
-`n = 4`, `f = 1`.
+Status: done for the Lean model (sections above). The witnesses of
+`QuorumNonVacuity` are for `n = 4`, `f = 1`; the forks with a smaller quorum
+or with `f+1` faulty validators hold for every `f ≥ 1` (`QuorumTightness`),
+and `quorum_bound_exact` says the bound `n + |F| < 2q` cannot be weakened.
 
-The link to Python is `EMPIRICAL`, not `REFINEMENT`, and so far covers only
-`QuorumReplica` (`network/quorum/replica.py`), which no node uses yet.
-`tests/test_quorum_differential.py` compares it with `runNode` after each input,
-on adversarial random inputs. `tests/test_quorum_differential_mutations.py` checks
+The link to Python is `EMPIRICAL`, not `REFINEMENT`. Every node runs a
+`QuorumReplica` (`network/quorum/replica.py`, built by
+`network/quorum/runtime.py`). Differential A,
+`tests/test_quorum_differential.py`, compares the replica with `runNode` after
+each input, on adversarial random inputs; differential B,
+`tests/test_quorum_differential_node.py`, does the same through a whole `Node`
+(messages, driver, buffer, store). `tests/test_quorum_differential_mutations.py` checks
 that the comparison notices each rule being broken. Events the model cannot
 express, because they are malformed or exceed the `2^256 - 1` bound on integers,
 are outside this comparison. `is_well_formed_event` refuses them, and that is
 tested only on the Python side.
 
-Three seeds run by default, with `pytest -q`. **Before merging `byzantine-quorum`
-into `main`, run all fifteen:**
+Three seeds run by default, with `pytest -q`. **Before a merge into `main`,
+run all fifteen**, as the CI job `differentials-15-seeds` does on every pull
+request:
 
-    PSYSTEM_DIFF_SEEDS=15 pytest -q tests/test_quorum_differential.py
+    PSYSTEM_DIFF_SEEDS=15 pytest -q tests/test_quorum_differential.py \
+      tests/test_quorum_differential_node.py tests/test_epoch_differential.py \
+      tests/test_unlock_differential.py
 
-On 2026-11-04 the fifteen seeds (45000 cases) gave no difference.
+On 2026-12-04, on commit `b5c2c72`, the fifteen seeds of the four files (62
+tests) gave no difference.
 
 ## CONDITIONAL claims of the README: hypothesis, enforcement, evidence
 

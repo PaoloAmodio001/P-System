@@ -170,7 +170,7 @@ def test_log_replayed_in_reverse_is_noticed(corpus, tmp_path, monkeypatch):
 
 # --- Execution: what Python hands to the Lean core, and what it does with the answer ------------
 #
-# The rules of execution are `executes` and `ApplyEvent` of formal/lean/PSystem/CoreExec.lean, and
+# The rules of execution are `executes` and `ApplyEvent` of lean-math/CoreExec.lean, and
 # the replica calls them (`QuorumReplica._execution`). Mutating a rule means mutating the Lean code,
 # where it is proved. What can still go wrong is the Python around the call: the rows it reads, the
 # ids it passes, the checks of the signatures, the quorum, and how it writes the answer back.

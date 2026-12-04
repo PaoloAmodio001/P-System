@@ -1,5 +1,5 @@
 """
-Rounds in a node: what ends a split vote. formal/lean/PSystem/QuorumRounds.lean.
+Rounds in a node: what ends a split vote. lean-math/QuorumRounds.lean.
 
 The rules are the compiled model (`lean_core.step`), called by the replica, which writes each new
 state before anything it allows is signed. This module turns messages into inputs of the model and

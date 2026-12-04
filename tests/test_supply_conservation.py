@@ -1,6 +1,6 @@
 """Supply conservation of assets, where the model puts it: in `auth`.
 
-`asset_supply_conserved` (formal/lean/PSystem/QuorumAssets.lean) takes as hypothesis that every event stays
+`asset_supply_conserved` (lean-math/QuorumAssets.lean) takes as hypothesis that every event stays
 inside the accounts of one asset or out of them. In the model that is a rule of `auth`, so of the vote:
 derivation and execution do not look at assets. An honest node gives no vote to an event that crosses
 assets, and refuses it as it refuses any other vote, with no exception. The API refuses it first, with

@@ -1,7 +1,7 @@
 """
 The rules of the model on top of the store: votes, certificates, execution, epochs and snapshots. No network.
 
-Quorum mode: docs/FORMAL-SPECIFICATION.md, section 13.1. The model is in formal/lean/PSystem/Quorum.lean.
+Quorum mode: docs/FORMAL-SPECIFICATION.md, section 13.1. The model is in lean-math/Quorum.lean.
 """
 
 from collections.abc import Callable
@@ -38,7 +38,7 @@ from network.quorum.store import SqliteVoteStore
 
 class QuorumReplica:
     """
-    The protocol of an honest node: `step` in formal/lean/PSystem/Quorum.lean.
+    The protocol of an honest node: `step` in lean-math/Quorum.lean.
 
     `handle_vote_request` is the `voteRequest` branch and `handle_certificate` the
     `certificate` branch. An input that is refused changes nothing, so delivering
@@ -353,7 +353,7 @@ class QuorumReplica:
         if not self.is_member:
             return None
 
-        # Lean spec (formal/lean/PSystem/Quorum.lean, voteRequest): vote is admitted
+        # Lean spec (lean-math/Quorum.lean, voteRequest): vote is admitted
         # by `auth && voteAllowed`, independent of static/state executability.
         # Executability is enforced at certificate execution (executableBool/r17Ready).
         #
@@ -615,7 +615,7 @@ class QuorumReplica:
     # --- Execution: the Lean core decides --------------------------------------------------------
     #
     # Whether a certificate executes, and what it does to the state, is `executes` and `ApplyEvent`
-    # of `formal/lean/PSystem/CoreExec.lean`, called through `lean_core.execute`. Python hands over
+    # of `lean-math/CoreExec.lean`, called through `lean_core.execute`. Python hands over
     # what the theorems there say is enough: the rows of the sender and the receiver, the executed ids
     # among the event and its parents, and the result of checking each signature. What stays here
     # is outside the model: the types of the fields, Ed25519, the epoch of the certificate, and the

@@ -1,7 +1,7 @@
 # A node of P-System. Keys, certificates and the store come from a volume, never from the image.
 
 # The core of the rounds is Lean code, compiled to a shared library and called by the node
-# (network/quorum/lean_core.py). It is built here with the toolchain of formal/lean/lean-toolchain,
+# (network/quorum/lean_core.py). It is built here with the toolchain of lean-toolchain,
 # pinned by its hash; the image keeps only the library and the Lean runtime.
 FROM python:3.14-slim AS lean
 ARG LEAN_VERSION=4.34.1
@@ -16,8 +16,9 @@ RUN curl -sSfL -o /tmp/lean.tar.zst \
     && mv "/opt/lean-${LEAN_VERSION}-linux" /opt/lean \
     && rm /tmp/lean.tar.zst
 ENV PATH=/opt/lean/bin:$PATH
-COPY formal/lean /src/formal/lean
-RUN cd /src/formal/lean && lake build PSystem:shared
+COPY lakefile.toml lean-toolchain lake-manifest.json /src/
+COPY lean-math /src/lean-math
+RUN cd /src && lake build PSystem:shared
 
 FROM python:3.14-slim
 
@@ -32,7 +33,7 @@ COPY sdk /opt/psystem/sdk
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock \
     && pip install --no-cache-dir --no-deps .
 
-COPY --from=lean /src/formal/lean/.lake/build/lib/libPSystem_PSystem.so /opt/psystem/lib/
+COPY --from=lean /src/.lake/build/lib/libPSystem_PSystem.so /opt/psystem/lib/
 COPY --from=lean /opt/lean/lib/lean/libleanshared.so /opt/lean/lib/lean/
 ENV PSYSTEM_LEAN_CORE=/opt/psystem/lib/libPSystem_PSystem.so \
     PSYSTEM_LEAN_PREFIX=/opt/lean

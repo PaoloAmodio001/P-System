@@ -1,6 +1,6 @@
 """A valid certificate is not an executable event.
 
-Aligned to the Lean model (formal/lean/PSystem/Quorum.lean, voteRequest/step)
+Aligned to the Lean model (lean-math/Quorum.lean, voteRequest/step)
 in session 5: voting depends on `auth && voteAllowed`, not on static
 executability (`executableBool` applies at certificate execution). A
 statically non-executable event (e.g. amount=0, sender=receiver) may be voted

@@ -75,7 +75,7 @@ more than `f` faulty members. A node stops for good and keeps both: see `docs/OP
 
 ## Rounds
 
-For each `(sender, nonce)` on its own, with `n = 3f+1` (`formal/lean/PSystem/QuorumRounds.lean`):
+For each `(sender, nonce)` on its own, with `n = 3f+1` (`lean-math/QuorumRounds.lean`):
 
 1. Round 0 is the vote above. A validator that holds a prepare of the round it is in precommits it,
    and sends a prepare it receives on, once.

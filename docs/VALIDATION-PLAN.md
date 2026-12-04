@@ -16,7 +16,7 @@ These are three different goals, and the first one does not give the other two.
 | Containers, tested on one host with a real `kill -9` | A deployment across organizations |
 | Benchmarks that anyone can repeat, on one machine (raw in `benchmarks/results/`, template in `docs/BENCHMARKS.md`) | Benchmarks on separate machines, repeated by someone else |
 | Threat model written by the authors (`docs/THREAT-MODEL.md`) | A threat model attacked by somebody else |
-| Lean model and proofs (`formal/lean/`), the decisions of the node compiled from them, differential tests between Python and Lean | An independent formal review |
+| Lean model and proofs (`lean-math/`), the decisions of the node compiled from them, differential tests between Python and Lean | An independent formal review |
 
 Labels and claim discipline: `docs/PROOF-OBLIGATIONS.md`, `docs/CLAIM-TRACEABILITY.md`, `docs/PROOF-SCOPE.md`. No claim may be upgraded without matching evidence.
 

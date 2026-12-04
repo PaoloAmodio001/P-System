@@ -1,7 +1,7 @@
 """
 What the parts of quorum mode share: the log, the error of the store, and which events can run.
 
-Quorum mode: docs/FORMAL-SPECIFICATION.md, section 13.1. The model is in formal/lean/PSystem/Quorum.lean.
+Quorum mode: docs/FORMAL-SPECIFICATION.md, section 13.1. The model is in lean-math/Quorum.lean.
 """
 
 import logging

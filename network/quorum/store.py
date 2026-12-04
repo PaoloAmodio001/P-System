@@ -1,7 +1,7 @@
 """
 The durable store of a validator: votes, certificates, halt, epochs, snapshots and what it gathers, in SQLite.
 
-Quorum mode: docs/FORMAL-SPECIFICATION.md, section 13.1. The model is in formal/lean/PSystem/Quorum.lean.
+Quorum mode: docs/FORMAL-SPECIFICATION.md, section 13.1. The model is in lean-math/Quorum.lean.
 """
 
 import json
@@ -137,7 +137,7 @@ _SIGNED_LOCK_COLUMNS = (
     "ALTER TABLE locks ADD COLUMN signature TEXT",
 )
 
-# What schema 8 adds: the rounds of each key (formal/lean/PSystem/QuorumRounds.lean), written before
+# What schema 8 adds: the rounds of each key (lean-math/QuorumRounds.lean), written before
 # any signature they allow, and the decisions held but not executed yet, which a restart must not lose:
 # they are what a conflict after a restart is detected with.
 _ROUND_TABLES = (
@@ -864,7 +864,7 @@ class SqliteVoteStore:
             finally:
                 self._rollback_if_open()
 
-    # Rounds: formal/lean/PSystem/QuorumRounds.lean.
+    # Rounds: lean-math/QuorumRounds.lean.
 
     def _write_round_state(self, epoch: int, sender: str, nonce: int, state: dict) -> None:
         self._connection.execute(
@@ -1186,7 +1186,7 @@ class SqliteVoteStore:
             except sqlite3.Error as error:
                 raise VoteStoreError(f"CANNOT READ HALT: {error}") from error
 
-    # Epochs: formal/lean/PSystem/QuorumEpochs.lean.
+    # Epochs: lean-math/QuorumEpochs.lean.
 
     def epoch_vote_count(self) -> int:
         with self._lock:
@@ -1241,7 +1241,7 @@ class SqliteVoteStore:
         ).fetchone()
         return row is not None and event.nonce < int(row[0])
 
-    # Snapshots: formal/lean/PSystem/QuorumSnapshot.lean.
+    # Snapshots: lean-math/QuorumSnapshot.lean.
 
     def snapshot(self) -> Snapshot | None:
         """The last snapshot this node took. The caller checks it: the file may be altered."""

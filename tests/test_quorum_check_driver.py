@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-LEAN_DIR = Path(__file__).resolve().parent.parent / "formal" / "lean"
+LEAN_DIR = Path(__file__).resolve().parent.parent / "tests" / "lean"
 HEADER = "N 4\nQ 3\nA alice 10 0\nA bob 0 0\nA carol 0 0\n"
 A = "1 alice bob 8 0 -"
 B = "2 alice carol 8 0 -"

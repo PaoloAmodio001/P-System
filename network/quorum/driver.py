@@ -1,7 +1,7 @@
 """
 Messages in and out: what a node answers, asks and sends again. It calls the replica, never the network.
 
-Quorum mode: docs/FORMAL-SPECIFICATION.md, section 13.1. The model is in formal/lean/PSystem/Quorum.lean.
+Quorum mode: docs/FORMAL-SPECIFICATION.md, section 13.1. The model is in lean-math/Quorum.lean.
 """
 
 import heapq
@@ -1243,7 +1243,7 @@ class QuorumDriver:
             return False
 
         if known is None:
-            # Lean spec (formal/lean/PSystem/Quorum.lean, certificate): execution
+            # Lean spec (lean-math/Quorum.lean, certificate): execution
             # requires certValid && executableBool && r17Ready && !executed. A valid
             # certificate for a statically non-executable event is accepted as known
             # (idempotent/conflict-tracked) but never buffered/executed.

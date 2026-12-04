@@ -46,7 +46,7 @@ From `requirements-dev.txt`. These are not pinned, and a node does not need them
 
 | Component | Version | License | Why |
 |---|---|---|---|
-| Lean 4, with `lake` | v4.34.1, from `formal/lean/lean-toolchain` | Apache-2.0 | Checks the proofs. No external library: `lake-manifest.json` is empty, Mathlib is not used |
+| Lean 4, with `lake` | v4.34.1, from `lean-toolchain` | Apache-2.0 | Checks the proofs. No external library: `lake-manifest.json` is empty, Mathlib is not used |
 | `elan` | Any | Apache-2.0 OR MIT | Installs the right Lean |
 
 ## For containers and CI

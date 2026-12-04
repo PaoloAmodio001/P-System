@@ -23,7 +23,7 @@ validators and the Lean model of execution are unchanged.
 ## How the model sees it
 
 The Lean `Event` has no `data` field and does not need one: the model treats ids as opaque numbers,
-and Python passes the id of the whole canonical form. `formal/lean/PSystem/QuorumPayload.lean`
+and Python passes the id of the whole canonical form. `lean-math/QuorumPayload.lean`
 states what follows, under one hypothesis, `IdBindsData` (one id comes from one value of data:
 collision resistance of SHA-256, assumed, not proved):
 
@@ -36,7 +36,7 @@ collision resistance of SHA-256, assumed, not proved):
 | `executable_ignores_data` | Execution depends on the fields only, so convergence and derivation hold as they are |
 | `idBindsData_satisfiable` | The hypothesis can hold: the results are not vacuous |
 
-All seven use only the three standard axioms (`scripts/check_axioms.py`, 276 theorems in total).
+All seven use only the three standard axioms (`scripts/check_axioms.py`, 296 theorems in total).
 
 ## Mission records (`sdk/mission.py`)
 

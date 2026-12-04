@@ -1,13 +1,13 @@
 """
-The rules of rounds, run from the Lean model: formal/lean/PSystem/Core.lean.
+The rules of rounds, run from the Lean model: lean-math/Core.lean.
 
 `step`, `choose`, `justified` and `leader` call the compiled definitions of
-formal/lean/PSystem/QuorumRounds.lean, the ones its theorems are about. This module only finds
+lean-math/QuorumRounds.lean, the ones its theorems are about. This module only finds
 the library, starts the Lean runtime once, and passes JSON both ways. What it passes in has
 been checked here first: members are numbers below `n`, and every signer passed to Lean has a
 valid signature, checked by the caller.
 
-The library is built with `cd formal/lean && lake build PSystem:shared`. Its path can be given
+The library is built with `lake build PSystem:shared`. Its path can be given
 with the environment variable PSYSTEM_LEAN_CORE; the Lean runtime is found with `lean
 --print-prefix`, or with PSYSTEM_LEAN_PREFIX.
 """
@@ -21,7 +21,7 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_LIBRARY = ROOT / "formal" / "lean" / ".lake" / "build" / "lib" / "libPSystem_PSystem.so"
+DEFAULT_LIBRARY = ROOT / ".lake" / "build" / "lib" / "libPSystem_PSystem.so"
 
 # The layout of a Lean string object (lean.h): a header of 8 bytes, then size, capacity and
 # length, each a size_t, then the bytes with a final zero. `size` counts that zero.
@@ -46,7 +46,7 @@ def _lean_prefix() -> Path:
     try:
         found = subprocess.run(
             [lean, "--print-prefix"],
-            cwd=ROOT / "formal" / "lean",
+            cwd=ROOT,
             capture_output=True,
             text=True,
             timeout=60,
@@ -62,7 +62,7 @@ class _Core:
         library = Path(os.environ.get("PSYSTEM_LEAN_CORE", DEFAULT_LIBRARY))
         if not library.exists():
             raise LeanCoreUnavailable(
-                f"LEAN CORE NOT BUILT: {library} (cd formal/lean && lake build PSystem:shared)"
+                f"LEAN CORE NOT BUILT: {library} (lake build PSystem:shared)"
             )
 
         runtime = _lean_prefix() / "lib" / "lean" / "libleanshared.so"
@@ -74,7 +74,7 @@ class _Core:
 
         self.runtime.lean_initialize_runtime_module.restype = None
         self.runtime.lean_initialize_runtime_module()
-        initialize = self.library.initialize_PSystem_PSystem_Core
+        initialize = self.library.initialize_PSystem_Core
         initialize.restype = ctypes.c_void_p
         initialize.argtypes = [ctypes.c_uint8, ctypes.c_void_p]
         initialize(1, None)
@@ -155,7 +155,7 @@ def leader(n: int, offset: int, round_: int) -> int:
 
 def event_argument(event, event_id: str | None = None) -> list:
     """
-    An event as `PSystem/Core.lean` decodes it: `[id, sender, receiver, amount, nonce, [parents]]`,
+    An event as `lean-math/Core.lean` decodes it: `[id, sender, receiver, amount, nonce, [parents]]`,
     ids as the integers their SHA-256 hex stands for, parents in the order of the canonical form, so
     that two events are equal in Lean when their canonical forms are. `event_id` is the id recorded
     with it, when there is one. The caller has checked the event is well formed.

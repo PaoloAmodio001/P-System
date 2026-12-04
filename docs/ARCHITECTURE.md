@@ -16,7 +16,7 @@ why no consensus is needed, and also why shared state cannot be expressed: see "
 | Transport | `network/secure_transport.py`, `network/peer_connection.py` | Mutual TLS 1.3, framing, send deadlines, full-duplex |
 | Service | `network/service.py`, `network/deployment.py`, `network/cli.py` | HTTP API, metrics, logs, configuration, the `psystem` command |
 | Client | `sdk/client.py` | Wallet that cannot equivocate by accident, API client, light client |
-| Model and proofs | `formal/lean/` | The protocol in Lean 4 and the theorems about it |
+| Model and proofs | `lean-math/` | The protocol in Lean 4 and the theorems about it |
 
 Every node runs with a committee. The historical mode without one (`quorum=None`) has been removed,
 with the modules of `core/` that only it used.
@@ -39,7 +39,7 @@ with the modules of `core/` that only it used.
 When the votes split between two versions of a spend and no value gets `2f+1`, each validator moves to
 round 1 at a timeout and reports to all (`NEW_ROUND`); the leader of the round proposes a value the
 reports justify (`PROPOSAL`), and the round goes on as above (`docs/PROTOCOL.md`, Rounds). The rules of
-a round are not written in Python: the node calls the definitions of `formal/lean/PSystem/QuorumRounds.lean`,
+a round are not written in Python: the node calls the definitions of `lean-math/QuorumRounds.lean`,
 compiled to a shared library (`network/quorum/lean_core.py`).
 
 ## Threads and locks

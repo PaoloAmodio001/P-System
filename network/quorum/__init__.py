@@ -1,5 +1,5 @@
 """
-Quorum mode: docs/FORMAL-SPECIFICATION.md, section 13.1. The model is in formal/lean/PSystem/Quorum.lean.
+Quorum mode: docs/FORMAL-SPECIFICATION.md, section 13.1. The model is in lean-math/Quorum.lean.
 
 - `store`: the durable store of a validator (SQLite);
 - `replica`: the rules of the model on top of it;

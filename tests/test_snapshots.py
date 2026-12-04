@@ -1,4 +1,4 @@
-"""Snapshots and pruning (formal/lean/PSystem/QuorumSnapshot.lean), with no network but the last tests.
+"""Snapshots and pruning (lean-math/QuorumSnapshot.lean), with no network but the last tests.
 
 The rules a mutation can break: who signs, what a node takes from others, what pruning removes, and
 the floor that must come with a pruned lock. Python and Lean are compared in

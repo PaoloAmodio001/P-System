@@ -6,6 +6,9 @@
 !pyproject.toml
 !requirements.lock
 !README.md
-!formal/lean
-formal/lean/.lake
+!lean-math
+!lakefile.toml
+!lean-toolchain
+!lake-manifest.json
+**/.lake
 **/__pycache__
