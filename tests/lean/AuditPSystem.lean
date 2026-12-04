@@ -642,6 +642,18 @@ import Soundness
 
 #print axioms PSystem.QuorumTightness.quorum_bound_complete
 
+#print axioms PSystem.QuorumTightness.mem_signersForged
+
+#print axioms PSystem.QuorumTightness.nodup_signersForged
+
+#print axioms PSystem.QuorumTightness.length_signersForged
+
+#print axioms PSystem.QuorumTightness.run_cert_only
+
+#print axioms PSystem.QuorumTightness.fork_with_one_forged_signature
+
+#print axioms PSystem.QuorumTightness.fork_with_faulty_receiver_every_f
+
 #print axioms PSystem.QuorumTightness.fork_with_quorum_2f
 
 #print axioms PSystem.QuorumTightness.fork_with_f_plus_one_faults

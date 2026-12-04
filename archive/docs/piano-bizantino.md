@@ -1,5 +1,15 @@
 # Piano: sicurezza bizantina con certificati di quorum
 
+## Testimoni generali e pubblicazione su P-System2, branch `release-unica`, 2026-12-04
+
+**Modifiche.** In `QuorumTightness.lean`: `fork_with_one_forged_signature` (per ogni `f ≥ 1`, una sola firma falsificata di un onesto basta a far biforcare due nodi onesti, e l'esecuzione viola `Unforgeable`) e `fork_with_faulty_receiver_every_f` (per ogni `f ≥ 1`, con `Unforgeable` vera un nodo guasto esegue una versione in conflitto con un onesto). Tutti i testimoni di `QuorumNonVacuity` sulle biforcazioni hanno ora una versione per ogni `f`. 302 teoremi.
+
+**Pubblicazione.** Il lavoro precedente è su `main` di P-System (PR #11, `58aea63`, lasciato su decisione di Paolo) e di P-System2 (PR #2, `9e7a1eb`). Il repository di destinazione per "pubblica" è P-System2.
+
+**Non pubblicati, di proposito.** `core/derive_explain.md` e `core/derive_review.md`: note generate a macchina, non verificate (la seconda dichiara un DoS critico in `core/derive.py` senza misure). `.serena/` e `CLAUDE.local.md`: configurazione privata.
+
+**Aperto.** `two_orders_can_block` resta per `n = 4`. Le ipotesi `SingleVersion` e di consegna. Verificare con una misura l'affermazione sulla complessità di `_execution_order`.
+
 ## Limite del quorum completo ed etichette corrette, branch `release-unica`, 2026-12-04
 
 **Modifiche.** `QuorumTightness.lean` ora copre anche `k ≥ q`: `quorum_bound_complete` dice che, per ogni `n`, `q` e `k`, ogni esecuzione con `k` nodi guasti distinti è sicura se e solo se `n + k < 2q` oppure al più un validatore è onesto (`n < k + 2`). Nuovi `fork_with_faulty_quorum` (i guasti firmano da soli due versioni) e `run_same_key`, `one_node_one_version` (un solo nodo onesto non esegue mai due versioni: è il controllo del nonce, non un risultato fra più nodi). Tre teoremi dichiarati `FORMAL` erano per definizione `TRIVIAL` (la prova srotola una definizione) e sono stati rietichettati in `docs/PROOF-OBLIGATIONS.md`: `apply_elsewhere`, `old_certificate_outside_locks_refused`, `two_versions_in_locks_both_accepted`; nel README la riga sulle chiavi dei comitati terminati cita ora `accepted_complete`. Nessun enunciato esistente cambiato.

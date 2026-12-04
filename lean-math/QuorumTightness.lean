@@ -20,6 +20,10 @@ execute the two versions. So the condition cannot be weakened by one, for any si
   `n + k < 2q` or at most one validator is honest (`n < k + 2`). When `k ≥ q` the faulty
   validators sign a certificate alone (`fork_with_faulty_quorum`), and one honest node alone
   never executes two versions of a spend (`one_node_one_version`), whatever the quorum.
+- `fork_with_one_forged_signature` and `fork_with_faulty_receiver_every_f`: the other two
+  witnesses of `QuorumNonVacuity`, for every `f ≥ 1`. One forged signature of an honest
+  validator is enough for a fork, and a faulty receiver can be shown a certificate that
+  `Unforgeable` says nothing about.
 
 The run. Validators are numbered `0 … n-1`, the faulty ones are `0 … k-1`. The certificate for
 `a` is signed by `0 … q-1`, the one for `b` by the faulty ones and `q … 2q-k-1`: the two sets
@@ -320,6 +324,159 @@ theorem quorum_bound_complete {n q k : Nat} : SafeFor n q k ↔ n + k < 2 * q �
         omega
       subst huv
       exact one_node_one_version verify (auth u) s₀ (inputs u) he₁ he₂ hs hn'
+
+/-! ## The other hypotheses are needed for every `f`
+
+Committee `n = 3f+1`, quorum `2f+1`, faulty validators `0 … f-1`. Validators below `2f+1` vote
+for `a`, the others for `b`. The certificate of `b` below is signed by the faulty ones, by the `f`
+honest validators that voted for `b`, and by validator `f`, which voted for `a`: one forged
+signature. -/
+
+/-- The signers of the certificate of `b`: one of them, `f`, never voted for `b`. -/
+def signersForged (n f : Nat) : List (Fin n) :=
+  between n 0 f ++ between n (2 * f + 1) n ++ between n f (f + 1)
+
+theorem mem_signersForged {n f : Nat} {x : Fin n} :
+    x ∈ signersForged n f ↔ x.val < f ∨ 2 * f + 1 ≤ x.val ∨ x.val = f := by
+  simp only [signersForged, List.mem_append, mem_between]
+  have := x.isLt
+  omega
+
+theorem nodup_signersForged (n f : Nat) : (signersForged n f).Nodup := by
+  refine List.nodup_append.mpr ⟨List.nodup_append.mpr ⟨nodup_between _ _ _, nodup_between _ _ _,
+    ?_⟩, nodup_between _ _ _, ?_⟩
+  · intro x hx y hy hxy
+    subst hxy
+    rw [mem_between] at hx hy
+    omega
+  · intro x hx y hy hxy
+    subst hxy
+    rw [List.mem_append, mem_between, mem_between] at hx
+    rw [mem_between] at hy
+    omega
+
+theorem length_signersForged {f : Nat} : (signersForged (3 * f + 1) f).length = 2 * f + 1 := by
+  rw [signersForged, List.length_append, List.length_append, length_between (by omega) (by omega),
+    length_between (by omega) (by omega), length_between (by omega) (by omega)]
+  omega
+
+/-- A validator given only a valid certificate of `e` executes `e`. -/
+theorem run_cert_only {n q : Nat} (e : Event) (signers : List (Fin n))
+    (hnd : signers.Nodup) (hq : q ≤ signers.length)
+    (hex : executableBool initial e = true) (hready : r17ReadyBool [] e = true) :
+    (runNode vf q yes initial [.certificate (certOf e signers)]).executed = [e] := by
+  have hvalid : certValid vf q (certOf e signers) = true := by
+    simp [certValid, certOf, vf, List.map_map, Function.comp_def, hnd, hq]
+  have hev : (certOf e signers).event = e := rfl
+  simp [runNode, step, hvalid, hev, hex, hready, NodeState.executed]
+
+/-- Below `2f+1`, the vote and the certificate of `a`; from `2f+1` on, the vote for `b` and the
+certificate of `b` with the forged signature. -/
+def forgedRun (n f : Nat) : Fin n → List (Input n (Sg n)) := fun i =>
+  if i.val < 2 * f + 1 then [.voteRequest a, .certificate (certOf a (signersA n (2 * f + 1)))]
+  else [.voteRequest b, .certificate (certOf b (signersForged n f))]
+
+/--
+One forged signature is enough, for every `f ≥ 1`. With `n = 3f+1`, `f` faulty validators and
+quorum `2f+1`, two honest nodes execute two versions of one spend; every honest signer of the
+certificate of `b` voted for `b` except validator `f`; and the run violates `Unforgeable`, as
+`no_double_spend` says it must.
+-/
+theorem fork_with_one_forged_signature {f : Nat} (hf : 1 ≤ f) :
+    (faultyOf (3 * f + 1) f).length = f ∧
+    (⟨f, by omega⟩ : Fin (3 * f + 1)) ∉ faultyOf (3 * f + 1) f ∧
+    (⟨2 * f + 1, by omega⟩ : Fin (3 * f + 1)) ∉ faultyOf (3 * f + 1) f ∧
+    a ∈ (runNode vf (2 * f + 1) yes initial (forgedRun (3 * f + 1) f ⟨f, by omega⟩)).executed ∧
+    b ∈ (runNode vf (2 * f + 1) yes initial
+      (forgedRun (3 * f + 1) f ⟨2 * f + 1, by omega⟩)).executed ∧
+    (∀ x, x ∈ signersForged (3 * f + 1) f → x ∉ faultyOf (3 * f + 1) f → x.val ≠ f →
+      b ∈ (runNode vf (2 * f + 1) yes initial (forgedRun (3 * f + 1) f x)).votes) ∧
+    ¬ Unforgeable vf (faultyOf (3 * f + 1) f) (2 * f + 1) (fun _ => yes) initial
+      (forgedRun (3 * f + 1) f) := by
+  have hlenA : 2 * f + 1 ≤ (signersA (3 * f + 1) (2 * f + 1)).length := by
+    rw [signersA, length_between (by omega) (by omega)]; omega
+  have ha : a ∈ (runNode vf (2 * f + 1) yes initial
+      (forgedRun (3 * f + 1) f ⟨f, by omega⟩)).executed := by
+    have h : (⟨f, by omega⟩ : Fin (3 * f + 1)).val < 2 * f + 1 := by simp; omega
+    simp only [forgedRun, h, ↓reduceIte]
+    rw [(run_vote_then_cert a (signersA (3 * f + 1) (2 * f + 1)) (nodup_between _ _ _) hlenA
+      a_runs.1 a_runs.2).2]
+    simp
+  have hb : b ∈ (runNode vf (2 * f + 1) yes initial
+      (forgedRun (3 * f + 1) f ⟨2 * f + 1, by omega⟩)).executed := by
+    have h : ¬ (⟨2 * f + 1, by omega⟩ : Fin (3 * f + 1)).val < 2 * f + 1 := by simp
+    simp only [forgedRun, h, ↓reduceIte]
+    rw [(run_vote_then_cert b (signersForged (3 * f + 1) f) (nodup_signersForged _ _)
+      (by rw [length_signersForged]; exact Nat.le_refl _) b_runs.1 b_runs.2).2]
+    simp
+  have hu : (⟨f, by omega⟩ : Fin (3 * f + 1)) ∉ faultyOf (3 * f + 1) f :=
+    fun h => by have := (mem_between.mp h).2; simp at this
+  have hv : (⟨2 * f + 1, by omega⟩ : Fin (3 * f + 1)) ∉ faultyOf (3 * f + 1) f :=
+    fun h => by have := (mem_between.mp h).2; simp at this; omega
+  refine ⟨length_between (by omega) (by omega), hu, hv, ha, hb, ?_, ?_⟩
+  · intro x hx hxf hxne
+    have hxk : ¬ x.val < f := fun h => hxf (mem_between.mpr ⟨Nat.zero_le _, h⟩)
+    have hxq : ¬ x.val < 2 * f + 1 := by have := mem_signersForged.mp hx; omega
+    simp only [forgedRun, hxq, ↓reduceIte]
+    rw [(run_vote_then_cert b (signersForged (3 * f + 1) f) (nodup_signersForged _ _)
+      (by rw [length_signersForged]; exact Nat.le_refl _) b_runs.1 b_runs.2).1]
+    simp
+  · intro hsig
+    exact a_b_conflict.2.2 (no_double_spend_q _ (by rw [faultyOf, length_between (by omega) (by omega)]; omega)
+      vf (fun _ => yes) initial _ hsig hu hv ha hb a_b_conflict.1 a_b_conflict.2.1)
+
+/-- The certificate of `b` with the forged signature goes only to the faulty validators. The
+honest ones below `2f+1` vote for `a` and receive its certificate; the others only vote for `b`. -/
+def faultyReceiverRun (n f : Nat) : Fin n → List (Input n (Sg n)) := fun i =>
+  if i.val < f then [.certificate (certOf b (signersForged n f))]
+  else if i.val < 2 * f + 1 then
+    [.voteRequest a, .certificate (certOf a (signersA n (2 * f + 1)))]
+  else [.voteRequest b]
+
+/--
+For every `f ≥ 1`: every hypothesis of `no_double_spend` holds except that one node is faulty,
+and what `runNode` computes for that faulty node conflicts with an honest one. So the theorem
+cannot be extended to faulty receivers, and `Unforgeable` says nothing about what they are shown.
+-/
+theorem fork_with_faulty_receiver_every_f {f : Nat} (hf : 1 ≤ f) :
+    (faultyOf (3 * f + 1) f).length = f ∧
+    Unforgeable vf (faultyOf (3 * f + 1) f) (2 * f + 1) (fun _ => yes) initial
+      (faultyReceiverRun (3 * f + 1) f) ∧
+    (⟨0, by omega⟩ : Fin (3 * f + 1)) ∈ faultyOf (3 * f + 1) f ∧
+    (⟨f, by omega⟩ : Fin (3 * f + 1)) ∉ faultyOf (3 * f + 1) f ∧
+    b ∈ (runNode vf (2 * f + 1) yes initial
+      (faultyReceiverRun (3 * f + 1) f ⟨0, by omega⟩)).executed ∧
+    a ∈ (runNode vf (2 * f + 1) yes initial
+      (faultyReceiverRun (3 * f + 1) f ⟨f, by omega⟩)).executed := by
+  have hlenA : 2 * f + 1 ≤ (signersA (3 * f + 1) (2 * f + 1)).length := by
+    rw [signersA, length_between (by omega) (by omega)]; omega
+  -- An honest validator below `2f+1` votes for `a`.
+  have votes_a : ∀ x : Fin (3 * f + 1), ¬ x.val < f → x.val < 2 * f + 1 →
+      (runNode vf (2 * f + 1) yes initial (faultyReceiverRun (3 * f + 1) f x)).votes = [a] ∧
+      (runNode vf (2 * f + 1) yes initial (faultyReceiverRun (3 * f + 1) f x)).executed = [a] := by
+    intro x h₁ h₂
+    simp only [faultyReceiverRun, h₁, h₂, ↓reduceIte]
+    exact run_vote_then_cert a _ (nodup_between _ _ _) hlenA a_runs.1 a_runs.2
+  refine ⟨length_between (by omega) (by omega), ?_, mem_between.mpr ⟨Nat.le_refl _, by simp; omega⟩,
+    fun h => by have := (mem_between.mp h).2; simp at this, ?_, ?_⟩
+  · intro w hw c hc p hp hpf _
+    have hwk : ¬ w.val < f := fun h => hw (mem_between.mpr ⟨Nat.zero_le _, h⟩)
+    by_cases hwq : w.val < 2 * f + 1
+    · simp only [faultyReceiverRun, hwk, hwq, ↓reduceIte, List.mem_cons, List.not_mem_nil,
+        or_false, reduceCtorEq, false_or, Input.certificate.injEq] at hc
+      subst hc
+      obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hp
+      have hvk : ¬ v.val < f := fun h => hpf (mem_between.mpr ⟨Nat.zero_le _, h⟩)
+      have hvq : v.val < 2 * f + 1 := (mem_between.mp hv).2
+      simp [certOf, (votes_a v hvk hvq).1]
+    · simp [faultyReceiverRun, hwk, hwq] at hc
+  · have h : (⟨0, by omega⟩ : Fin (3 * f + 1)).val < f := by simp; omega
+    simp only [faultyReceiverRun, h, ↓reduceIte]
+    rw [run_cert_only b (signersForged (3 * f + 1) f) (nodup_signersForged _ _)
+      (by rw [length_signersForged]; exact Nat.le_refl _) b_runs.1 b_runs.2]
+    simp
+  · rw [(votes_a ⟨f, by omega⟩ (by simp) (by simp; omega)).2]
+    simp
 
 /-! ## The two cases of `QuorumNonVacuity`, for every `f` -/
 

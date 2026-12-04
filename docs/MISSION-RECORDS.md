@@ -36,7 +36,7 @@ collision resistance of SHA-256, assumed, not proved):
 | `executable_ignores_data` | Execution depends on the fields only, so convergence and derivation hold as they are |
 | `idBindsData_satisfiable` | The hypothesis can hold: the results are not vacuous |
 
-All seven use only the three standard axioms (`scripts/check_axioms.py`, 296 theorems in total).
+All seven use only the three standard axioms (`scripts/check_axioms.py`, 302 theorems in total).
 
 ## Mission records (`sdk/mission.py`)
 

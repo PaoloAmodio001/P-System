@@ -5,11 +5,12 @@ version can be taken by mistake.
 
 ## Unreleased
 
-- **The bound of the quorum is exact, for every committee.** `lean-math/QuorumTightness.lean` (20 theorems):
+- **The bound of the quorum is exact, for every committee.** `lean-math/QuorumTightness.lean` (26 theorems):
   with `k` faulty validators out of `n`, every run is safe if and only if `n + k < 2q` or at most one validator is
   honest (`quorum_bound_complete`); when `2q ≤ n + k` a run with no forged signature makes two honest nodes execute
   two versions of one spend (`fork_without_quorum_intersection`, `fork_with_faulty_quorum`). The forks with quorum `2f` and with `f+1` faulty validators, which were
-  witnesses for `n = 4` only, now hold for every `f ≥ 1`. No existing statement changed.
+  witnesses for `n = 4` only, now hold for every `f ≥ 1`, and so do the forks with one forged signature
+  and with a faulty receiver. No existing statement changed.
 - **Tests that stopped under a mutation now fail in time.** `tests/deadline.py`: five mutations were detected only by
   the two-minute limit of the mutation runner; the calls they block now have a deadline of 10 to 20 seconds.
 - **The Lean proofs are in `lean-math/`, and nothing else is.** The 28 modules of the model, which were in

@@ -123,6 +123,8 @@ results, not witnesses on one instance:
 | `fork_with_faulty_quorum` | With `q ≤ k` and `n ≥ k + 2`, the faulty validators sign two versions alone, `Unforgeable` holds, and two honest nodes fork | FORMAL (model) |
 | `one_node_one_version`, `run_same_key` | One honest node never executes two versions of a spend, for any quorum: the nonce check, along an executable run | FORMAL (model); about one node, not a safety result |
 | `quorum_bound_complete` | For every `n`, `q`, `k`: every run is safe if and only if `n + k < 2q` or at most one validator is honest (`n < k + 2`) | FORMAL (model) |
+| `fork_with_one_forged_signature` | For every `f ≥ 1`, `n = 3f+1`, quorum `2f+1`: one forged signature of an honest validator gives a fork between two honest nodes; every other honest signer voted for what it signed; the run violates `Unforgeable` | FORMAL (model) |
+| `fork_with_faulty_receiver_every_f` | For every `f ≥ 1`: `Unforgeable` and the other hypotheses hold, and a faulty node executes a version that conflicts with an honest node, so `hu` and `hv` are needed | FORMAL (model) |
 
 The runs use symbolic signatures (the signer and the id of the event) and the events `a`, `b` of
 `QuorumExamples`.
@@ -251,7 +253,7 @@ sender can leave its account blocked.
 | `CoreExec` | the vote lock and the execution of a certificate on the arguments Python passes |
 | `Core` | the functions compiled into the shared library the node calls |
 
-- 29 modules in `lean-math/`, 296 theorem declarations, about 7000 lines. The Lean tests are in `tests/lean/`, a separate Lake package: the drivers of the differential tests and the axiom audit, not part
+- 29 modules in `lean-math/`, 302 theorem declarations, about 7000 lines. The Lean tests are in `tests/lean/`, a separate Lake package: the drivers of the differential tests and the axiom audit, not part
   of the proofs.
 - `lake build`: passing, with `autoImplicit` off. No `sorry`, `admit`, `axiom`,
   `opaque` or `native_decide`.

@@ -18,9 +18,9 @@ Concrete witnesses for `n = 4`, `f = 1`, on the runs of `QuorumExamples`.
 
 These are computations on one instance, not general properties. Their job is
 to show that the main theorem says something and that its hypotheses are used.
-The forks with quorum `2f` and with `f+1` faulty validators hold for every `f`:
-`QuorumTightness`, where `quorum_bound_exact` also shows that the bound of the
-quorum is exact.
+The forks with quorum `2f`, with `f+1` faulty validators, with one forged
+signature and with a faulty receiver hold for every `f`: `QuorumTightness`, where
+`quorum_bound_complete` also shows that the bound of the quorum is exact.
 
 For `convergence_after_exchange`: `exchange_run_diverges_then_converges` is a run
 where two honest nodes are in different states before the exchange and in the same
