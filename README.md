@@ -70,7 +70,7 @@ Checks: `pytest -q -m "not slow"` (minutes), `pytest -q` (mutations and differen
 ## What is proved in Lean
 
 About the model in `lean-math/`, with at most `f` faulty validators per committee and unforgeable signatures. Only the
-three standard axioms of Lean are used, for all 302 theorems; `scripts/check_axioms.py` checks it.
+three standard axioms of Lean are used, for all 320 theorems; `scripts/check_axioms.py` checks it.
 
 | Theorem | Statement | Status |
 |---|---|---|
@@ -90,9 +90,11 @@ three standard axioms of Lean are used, for all 302 theorems; `scripts/check_axi
 | `closure_preserves_certified`, `order_unique` | What is certified in an epoch is locked in the next; one next committee per epoch | FORMAL |
 | `resume_is_derive`, `no_double_spend_views` | A restart from a snapshot reaches the derived state; pruning locks under a floor keeps safety | FORMAL |
 | `no_double_spend_with_unlock`, `split_lock_ambiguous_general` | With the optional `n = 5f+1`, freeing a split nonce loses no certified event; with `3f+1` no such rule exists | FORMAL |
-| `accepted_complete`, `old_keys_no_double_spend` | A certificate of an ended committee counts only for an event in the locks, every real one is there, and stolen keys of ended committees give no conflict | CONDITIONAL: the locks hold one version of each spend |
+| `accepted_complete`, `old_keys_no_double_spend_signed` | A certificate of an ended committee counts only for an event in the locks, every real one is there, and stolen keys of ended committees give no conflict | CONDITIONAL: the sender concerned signed one version (each lock carries its sender's signature, which Python checks) |
 | `asset_supply_conserved` | Transfers that stay inside one asset keep its supply | CONDITIONAL: every event stays inside or outside the asset (the rule of `auth`) |
 | `honest_sender_certifies` | `q` honest validators that receive one version vote for it, and their votes form a certificate | CONDITIONAL: delivery is assumed, and nobody gathering the votes is modelled |
+| `honest_sender_executes_everywhere` | An honest sender's request that reaches `q` validators, and whose certificate reaches each honest node when the event can run, is executed by every honest node | CONDITIONAL: delivery, the honesty of the sender, distinct ids |
+| `two_orders_block_exact`, `two_orders_pass_exact` | A governance that signs two orders can stop the chain of epochs if and only if `n + 1 < 2q`, and never gets two committees below the bound of `order_unique` | FORMAL |
 
 The full list with the exact hypotheses is in `docs/PROOF-OBLIGATIONS.md`.
 

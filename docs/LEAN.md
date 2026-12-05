@@ -4,7 +4,7 @@ Every Lean 4 proof of P-System is in the repository and builds.
 
 | Folder | What it is | Build |
 |---|---|---|
-| `lean-math/` | The current model and its proofs, and nothing else: 29 modules, 302 theorems. Their labels are in `docs/PROOF-OBLIGATIONS.md`. Until 2026-12-03 the model was in `formal/lean` | `lake build`, from the root of the repository |
+| `lean-math/` | The current model and its proofs, and nothing else: 31 modules, 320 theorems. Their labels are in `docs/PROOF-OBLIGATIONS.md`. Until 2026-12-03 the model was in `formal/lean` | `lake build`, from the root of the repository |
 | `tests/lean/` | The Lean tests, a separate Lake package that requires the model: the drivers of the differential tests and the axiom audit `AuditPSystem.lean` | `cd tests/lean && lake build` |
 | `archive/lean/previous-model/` | The model at tag `pre-lean-cleanup` (248 theorems), plus the first statement of R1.5 and the proof of the defect of `CausalBefore` (`PSystem/CausalBeforeDefect.lean`) | `cd archive/lean/previous-model && lake build` |
 | `archive/lean/closure-retry/` | `QuorumClosureRetry.lean` (7 theorems) and `closure_unique`, removed by commit `a7ef3c0`. It requires the current model | `cd archive/lean/closure-retry && lake build` |

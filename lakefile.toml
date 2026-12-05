@@ -10,4 +10,4 @@ autoImplicit = false
 [[lean_lib]]
 name = "PSystem"
 srcDir = "lean-math"
-roots = ["Agreement", "Backoff", "Basic", "CausalOrder", "Completeness", "Convergence", "CoreExec", "Core", "DeriveExamples", "Derive", "QuorumAssets", "QuorumConvergence", "QuorumDerive", "QuorumEpochs", "QuorumEpochsNonVacuity", "QuorumExamples", "Quorum", "QuorumLiveness", "QuorumNonVacuity", "QuorumOldKeys", "QuorumPayload", "QuorumReports", "QuorumRounds", "QuorumSafety", "QuorumSnapshot", "QuorumThresholds", "QuorumTightness", "QuorumUnlock", "Soundness"]
+roots = ["Agreement", "Backoff", "Basic", "CausalOrder", "Completeness", "Convergence", "CoreExec", "Core", "DeriveExamples", "Derive", "QuorumAssets", "QuorumConvergence", "QuorumDelivery", "QuorumDerive", "QuorumEpochs", "QuorumEpochsNonVacuity", "QuorumExamples", "QuorumGovernance", "Quorum", "QuorumLiveness", "QuorumNonVacuity", "QuorumOldKeys", "QuorumPayload", "QuorumReports", "QuorumRounds", "QuorumSafety", "QuorumSnapshot", "QuorumThresholds", "QuorumTightness", "QuorumUnlock", "Soundness"]

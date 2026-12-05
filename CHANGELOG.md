@@ -5,6 +5,16 @@ version can be taken by mistake.
 
 ## Unreleased
 
+- **Liveness from the request to every honest node, given delivery.** `lean-math/QuorumDelivery.lean`:
+  `honest_sender_executes_everywhere` says that an honest sender's request that reaches `q` validators, with the
+  certificate of their signatures delivered to each honest node when the event can run there, is executed by every
+  honest node. `NoConflict` and `SingleVersion` are no longer hypotheses about the network or all the locks: both
+  follow from the honesty of the one sender concerned (`noConflict_of_honest_sender`,
+  `old_keys_no_double_spend_signed`). A run of four validators shows the hypotheses can hold together.
+- **What a governance that signs two orders can do, exactly.** `lean-math/QuorumGovernance.lean`: it can stop the
+  chain of epochs if and only if `n + 1 < 2q` (`two_orders_block_exact`, so for every standard committee), and it
+  gets two committees if and only if `2q ≤ n + k` (`two_orders_pass_exact`, the converse of `order_unique`).
+  `two_orders_can_block` was for `n = 4` only.
 - **The bound of the quorum is exact, for every committee.** `lean-math/QuorumTightness.lean` (26 theorems):
   with `k` faulty validators out of `n`, every run is safe if and only if `n + k < 2q` or at most one validator is
   honest (`quorum_bound_complete`); when `2q ≤ n + k` a run with no forged signature makes two honest nodes execute

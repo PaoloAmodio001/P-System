@@ -1,5 +1,18 @@
 # Piano: sicurezza bizantina con certificati di quorum
 
+## Liveness, consegna e governo, branch `release-unica`, 2026-12-05
+
+**Modifiche.** Due moduli nuovi, nessun enunciato esistente cambiato, 320 teoremi in 31 moduli.
+
+- `QuorumDelivery.lean`: `honest_sender_executes_everywhere` porta la liveness dalla richiesta all'esecuzione su ogni nodo onesto (`CONDITIONAL`: consegna, onestà del mittente, id distinti). `executes_when_delivered_ready`: un certificato consegnato quando l'evento può girare viene eseguito; una consegna ripetuta è un nuovo tentativo. `noConflict_of_honest_sender` e `old_keys_no_double_spend_signed` tolgono `NoConflict` e `SingleVersion` come ipotesi sulla rete e su tutti i lock: restano come onestà del solo mittente interessato. Per i lock la firma del mittente è controllata in Python da `EpochReport.verify` (`core/attestation.py`), verificato nel codice. `liveness_hypotheses_hold`: un'esecuzione con quattro validatori, uno guasto, in cui tutte le ipotesi valgono.
+- `QuorumGovernance.lean`: `two_orders_block_exact` (un governo che firma due ordini può bloccare la catena delle epoche se e solo se `n + 1 < 2q`; quindi per ogni comitato standard, `two_orders_can_block_every_f`) e `two_orders_pass_exact` (due comitati per un'epoca se e solo se `2q ≤ n + k`: il limite di `order_unique` è esatto). `two_orders_can_block` valeva solo per `n = 4`.
+
+**Punti richiesti da Paolo (1-5).** 4 chiuso (`two_orders_block_exact`). 5: la fiducia nel governo è ora delimitata esattamente: con l'equivocazione può solo bloccare, mai biforcare; biforca solo nominando un comitato fuori dal limite (`quorum_bound_complete`); questo resta un'ipotesi di fiducia. 3: liveness da un capo all'altro, condizionata alla consegna; una liveness incondizionata è impossibile in rete asincrona. 2: `SingleVersion` e `NoConflict` ridotte all'onestà del mittente; la consegna resta ipotesi per lo stesso motivo del punto 3. 1: il legame Python-Lean resta `EMPIRICAL` (differenziali A-E): Lean non ha una semantica di Python, e renderlo `FORMAL` richiederebbe di scrivere il nodo in Lean ed eseguire quel codice, una decisione architetturale.
+
+**Verifiche.** `lake build` e `tests/lean`, controllo degli assiomi (320 teoremi, solo gli assiomi standard).
+
+**Aperto.** Il punto 1 come sopra. La complessità di `_execution_order`.
+
 ## Testimoni generali e pubblicazione su P-System2, branch `release-unica`, 2026-12-04
 
 **Modifiche.** In `QuorumTightness.lean`: `fork_with_one_forged_signature` (per ogni `f ≥ 1`, una sola firma falsificata di un onesto basta a far biforcare due nodi onesti, e l'esecuzione viola `Unforgeable`) e `fork_with_faulty_receiver_every_f` (per ogni `f ≥ 1`, con `Unforgeable` vera un nodo guasto esegue una versione in conflitto con un onesto). Tutti i testimoni di `QuorumNonVacuity` sulle biforcazioni hanno ora una versione per ogni `f`. 302 teoremi.

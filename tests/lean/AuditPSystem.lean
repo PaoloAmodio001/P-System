@@ -10,10 +10,12 @@ import Derive
 import DeriveExamples
 import QuorumAssets
 import QuorumConvergence
+import QuorumDelivery
 import QuorumDerive
 import QuorumEpochs
 import QuorumEpochsNonVacuity
 import QuorumExamples
+import QuorumGovernance
 import Quorum
 import QuorumLiveness
 import QuorumNonVacuity
@@ -657,3 +659,42 @@ import Soundness
 #print axioms PSystem.QuorumTightness.fork_with_quorum_2f
 
 #print axioms PSystem.QuorumTightness.fork_with_f_plus_one_faults
+
+-- QuorumDelivery.lean
+#print axioms PSystem.Quorum.log_mono_step
+
+#print axioms PSystem.Quorum.log_mono_foldl
+
+#print axioms PSystem.Quorum.executes_when_delivered_ready
+
+#print axioms PSystem.Quorum.noConflict_of_honest_sender
+
+#print axioms PSystem.Quorum.honest_sender_executes_everywhere
+
+#print axioms PSystem.Quorum.old_keys_no_double_spend_signed
+
+#print axioms PSystem.Quorum.livenessRun_votes
+
+#print axioms PSystem.Quorum.livenessRun_hypotheses
+
+#print axioms PSystem.Quorum.liveness_hypotheses_hold
+
+
+-- QuorumGovernance.lean
+#print axioms PSystem.QuorumGovernance.length_filter_finRange
+
+#print axioms PSystem.QuorumGovernance.reached_split_zero
+
+#print axioms PSystem.QuorumGovernance.reached_split_one
+
+#print axioms PSystem.QuorumGovernance.reached_split_other
+
+#print axioms PSystem.QuorumGovernance.split_blocks
+
+#print axioms PSystem.QuorumGovernance.two_orders_one_reaches
+
+#print axioms PSystem.QuorumGovernance.two_orders_block_exact
+
+#print axioms PSystem.QuorumGovernance.two_orders_can_block_every_f
+
+#print axioms PSystem.QuorumGovernance.two_orders_pass_exact

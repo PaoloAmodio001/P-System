@@ -240,6 +240,8 @@ sender can leave its account blocked.
 | `QuorumConvergence` | convergence after exchanging logs |
 | `QuorumThresholds` | any quorum, who is to blame, what a report can tell |
 | `QuorumTightness` | the bound `n + \|F\| < 2q` is exact, for every `n`, `q` and `\|F\|` |
+| `QuorumDelivery` | liveness from the request to every honest node, given delivery; `NoConflict` and `SingleVersion` moved onto the sender |
+| `QuorumGovernance` | what a governance that signs two orders can do, exactly, for every `n` and `q` |
 | `QuorumEpochs` | a chain of committees, reports and locks |
 | `QuorumEpochsNonVacuity` | witnesses for thresholds and epochs |
 | `QuorumLiveness` | an honest sender gets a certificate, given delivery |
@@ -253,7 +255,7 @@ sender can leave its account blocked.
 | `CoreExec` | the vote lock and the execution of a certificate on the arguments Python passes |
 | `Core` | the functions compiled into the shared library the node calls |
 
-- 29 modules in `lean-math/`, 302 theorem declarations, about 7000 lines. The Lean tests are in `tests/lean/`, a separate Lake package: the drivers of the differential tests and the axiom audit, not part
+- 31 modules in `lean-math/`, 320 theorem declarations, about 7700 lines. The Lean tests are in `tests/lean/`, a separate Lake package: the drivers of the differential tests and the axiom audit, not part
   of the proofs.
 - `lake build`: passing, with `autoImplicit` off. No `sorry`, `admit`, `axiom`,
   `opaque` or `native_decide`.
@@ -289,11 +291,16 @@ Modules `QuorumThresholds` and `QuorumEpochs`, witnesses in `QuorumEpochsNonVacu
 
 | `honest_sender_certifies` | If `q` honest validators receive one version of an event and see no conflicting request that passes their check, each votes for it and their signatures form a valid certificate | FORMAL (model), with delivery as a hypothesis; not unconditional liveness |
 | `certificate_executes` | A valid certificate for an event that can run on the state of a node is executed | FORMAL (model) |
+| `executes_when_delivered_ready` | A valid certificate delivered at a moment when its event can run leaves an event with its id executed, whatever comes before and after: a later delivery is a retry | FORMAL (model) |
+| `noConflict_of_honest_sender` | `NoConflict` holds on any inputs when the validator accepts only requests signed by their sender and the sender of `e` signed one version, with no other signed event having its id | FORMAL (model); it moves a hypothesis about the network onto the sender |
+| `honest_sender_executes_everywhere` | An honest sender's request reaches `q` validators; the certificate of their signatures reaches each honest node at a moment when the event can run there. Then every honest node executes that very event | CONDITIONAL: delivery (`DeliveredWhenReady`), the honesty of the sender, and distinct ids for signed events (collision resistance) |
+| `livenessRun_hypotheses`, `liveness_hypotheses_hold` | A run of four validators, one faulty, where every hypothesis of `honest_sender_executes_everywhere` holds | FORMAL (witness, one instance) |
 
 | `old_certificate_outside_locks_refused` | A node takes a certificate of an ended committee only for an event in its locks | TRIVIAL: a case split on the definition of `AcceptedAt`, which is the rule itself |
 | `accepted_complete` | Every certificate that really formed in an ended epoch is in the locks, so it stays accepted | FORMAL (model) |
 | `old_keys_no_double_spend` | With all keys of ended committees stolen, two accepted events of a sender that signed one version are the same event | FORMAL (model) |
 | `two_versions_in_locks_both_accepted` | The limit of the above: a sender that signed two versions | TRIVIAL: built from the definition of `AcceptedAt`; it shows where `SingleVersion` is used, not a property |
+| `old_keys_no_double_spend_signed` | `old_keys_no_double_spend` without `SingleVersion`: each lock carries its sender's signature (`EpochReport.verify` in `core/attestation.py` refuses a report with one event its sender did not sign), and the sender of `e₁` signed one version | CONDITIONAL: the honesty of that sender, which `two_versions_in_locks_both_accepted` shows is needed |
 | `order_unique` | Two orders cannot both have a quorum of reports, so one committee follows each epoch | FORMAL (model) |
 | `no_double_spend_any_closures` | No double spend where each validator installed its own closure of each epoch | FORMAL (model) |
 | `one_order_never_blocks` | With one order, any quorum a proposer reaches can report for it | FORMAL (model), delivery as a hypothesis |
@@ -302,6 +309,9 @@ Modules `QuorumThresholds` and `QuorumEpochs`, witnesses in `QuorumEpochsNonVacu
 | `no_double_spend_with_unlock` | No conflict in any two epochs, for every `f`, with each validator holding the threshold locks of a closure of its own, under `UnlockChain` | FORMAL (model) |
 | `split_lock_ambiguous_general`, `threshold_rule_loses_a_certificate_3f1` | For every `f`, with `n = 3f+1`, no rule on the reports works, and any threshold of 2 or more loses a certificate | FORMAL (model) |
 | `two_orders_can_block` | A governance that signs two orders can leave neither with a quorum | FORMAL (model), for `n = 4` |
+| `two_orders_block_exact` | For every `n` and `q`: a governance that signs two orders can split the reports so that no order ever reaches a quorum if and only if `n + 1 < 2q` | FORMAL (model) |
+| `two_orders_can_block_every_f` | The case above for `n = 3f+1`, `q = 2f+1`, every `f ≥ 1` | FORMAL (model) |
+| `two_orders_pass_exact` | With `k` faulty members, two orders can both reach a quorum of reports if and only if `q ≤ n` and `2q ≤ n + k`: the bound of `order_unique` is exact | FORMAL (model) |
 | `without_report_lock_two_orders_pass`, `order_unique_needs_the_bound`, `too_few_reports_miss_a_certificate`, `closures_can_differ` | What goes wrong without each hypothesis | FORMAL (model), for those instances |
 | `asset_supply_conserved` | A run of executable events, each inside a set of accounts or outside it, leaves the sum of the set unchanged | FORMAL (model) |
 | `resume_equals_replay` | A node restarted from the snapshot of its own past goes on as if it had replayed everything: same state, ids and votes | FORMAL (model) |
@@ -314,7 +324,10 @@ Modules `QuorumThresholds` and `QuorumEpochs`, witnesses in `QuorumEpochsNonVacu
 Hypotheses that remain, in `no_double_spend_across_epochs`:
 
 - each committee respects its own bound on faulty validators (`Epoch.safe`): governance chooses
-  the committee, so this is an assumption of trust that no theorem removes;
+  the committee, so this is an assumption of trust that no theorem removes. What governance can
+  do besides is now exact (`QuorumGovernance`): signing two orders never gives two committees
+  below the bound of `order_unique` (`two_orders_pass_exact`), and it can stop the chain of
+  epochs if and only if `n + 1 < 2q` (`two_orders_block_exact`), so for every standard committee;
 - `Certified` says that an honest signer really voted, which is what `Unforgeable` says;
 - `ChainValid` says that the reports reach the locks of the next epoch. Nothing says that a
   closure is ever reached: this is safety, not liveness.
@@ -329,7 +342,9 @@ Hypotheses that remain, in `no_double_spend_across_epochs`:
   abstract parameters of `Quorum`, with unforgeability as a hypothesis.
 - O7 covers safety in the quorum model. No theorem establishes unconditional
   liveness or complete Byzantine fault tolerance.
-- There is no unconditional liveness theorem: `honest_sender_certifies` assumes delivery.
+- There is no unconditional liveness theorem, and there cannot be one: an asynchronous network
+  can delay a message for ever. `honest_sender_executes_everywhere` goes from the request to
+  execution on every honest node, with delivery as a hypothesis (`DeliveredWhenReady`).
 - Gathering the signatures is not modelled. Python asks again for what has no certificate, and a certificate that reached nobody comes with synchronization: both EMPIRICAL (`tests/test_stuck_event.py`). A repeated request is one more input, which `voteLock_runNode` and `no_double_spend` already allow.
 - Epochs and thresholds are compared with Python by differential D (`tests/test_epoch_differential.py`, against
   `runEpoch`, `reportOf` and `lockAllows`) and differential E (`tests/test_unlock_differential.py`, against
@@ -553,7 +568,7 @@ For each CONDITIONAL claim of the README, the row gives the hypothesis the theor
 
 | Theorem or claim (README) | Hypothesis (the hard part) | Enforced by | Evidence (tests) |
 |---|---|---|---|
-| `old_certificate_outside_locks_refused`, `accepted_complete`, `old_keys_no_double_spend` | `SingleVersion`: the locks hold one version of each spend when certificates signed with keys of ended committees are accepted (stolen keys: safety only under this hypothesis) | The check of locks against certificates of old epochs in `network/quorum/replica.py`, before the Lean core is called; the protocol checks on locks and closures | `tests/test_quorum_old_keys.py`, `tests/test_stolen_key_two_versions.py` |
+| `old_certificate_outside_locks_refused`, `accepted_complete`, `old_keys_no_double_spend` | `SingleVersion`: the locks hold one version of each spend when certificates signed with keys of ended committees are accepted (stolen keys: safety only under this hypothesis). `old_keys_no_double_spend_signed` replaces it with the honesty of the one sender concerned, given that each lock carries its sender's signature | The check of locks against certificates of old epochs in `network/quorum/replica.py`, before the Lean core is called; the protocol checks on locks and closures | `tests/test_quorum_old_keys.py`, `tests/test_stolen_key_two_versions.py` |
 | `asset_supply_conserved` | Each event stays inside or outside the declared set of accounts (transfers do not cross the boundary of an asset); the total supply of that set does not change | **Runtime code**: `core/derive.check_supply_conservation` raises `SupplyViolation` (the set, the delta) before certification or execution; checks in derivation, in the quorum replica and when submitting; the API answers with a structured error. Authorization keeps transfers inside one asset. | `tests/test_supply_conservation.py`, `tests/test_assets.py` |
 | `good_round_decides` | Partial synchrony: a round with an honest leader in which the messages between honest members arrive | The rounds of `network/quorum/rounds.py`, which call the compiled `Rounds.step`; timeouts that double up to 60 s | `tests/test_rounds_split.py`, `tests/test_rounds_mutations.py`, the campaigns of `scripts/vm_lab.py` |
-| `honest_sender_certifies` | Delivery and the gathering of signatures are not modelled (no gatherer in the model; a hypothesis on the delivery of votes) | **Tests, empirical** (no liveness enforced in production): the paths of voting and certification, idempotent and observable gathering in `network/quorum/driver.py` | `tests/test_quorum_differential_processes.py`, `tests/test_signature_collection.py` |
+| `honest_sender_certifies`, `honest_sender_executes_everywhere` | Delivery and the gathering of signatures are not modelled (no gatherer in the model; a hypothesis on the delivery of votes, and of the certificate at a moment when its event can run) | **Tests, empirical** (no liveness enforced in production): the paths of voting and certification, idempotent and observable gathering in `network/quorum/driver.py` | `tests/test_quorum_differential_processes.py`, `tests/test_signature_collection.py` |
