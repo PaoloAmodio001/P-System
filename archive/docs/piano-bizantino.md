@@ -13,6 +13,8 @@
 
 **Aperto.** Il punto 1 come sopra. La complessità di `_execution_order`.
 
+**Test instabile, corretto.** La CI del `main` dopo il merge della PR #4 (`8049c4a`) è fallita su `test_a_restored_backup_votes_for_nothing_until_the_next_epoch`, con lo stesso albero passato nella PR: il nodo 1 rimanda da solo la richiesta di `third`, che può diventare finale prima del reinvio del test; il nonce è allora superato e l'API risponde 409. Riprodotto forzando l'ordine (409 identico); il test ora accetta il 409 e richiede comunque che l'evento diventi finale. Nessuna modifica al prodotto.
+
 ## Testimoni generali e pubblicazione su P-System2, branch `release-unica`, 2026-12-04
 
 **Modifiche.** In `QuorumTightness.lean`: `fork_with_one_forged_signature` (per ogni `f ≥ 1`, una sola firma falsificata di un onesto basta a far biforcare due nodi onesti, e l'esecuzione viola `Unforgeable`) e `fork_with_faulty_receiver_every_f` (per ogni `f ≥ 1`, con `Unforgeable` vera un nodo guasto esegue una versione in conflitto con un onesto). Tutti i testimoni di `QuorumNonVacuity` sulle biforcazioni hanno ora una versione per ogni `f`. 302 teoremi.

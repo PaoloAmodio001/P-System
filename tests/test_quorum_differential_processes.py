@@ -253,7 +253,12 @@ def test_a_restored_backup_votes_for_nothing_until_the_next_epoch(cluster):
     # A stale restore is the risk this rule closes: the restored file does not know this vote.
     cluster.start(0, create=False)
     assert wait_until(lambda: "node-0" in api[1].status()["peers"])
-    api[1].submit(third)
+    # Node 1 asks again by itself, so `third` can be final before this submit: then its nonce is
+    # past and the node answers 409. Either way it must become final.
+    try:
+        api[1].submit(third)
+    except ApiError as error:
+        assert error.status == 409
     assert api[1].wait_final(third.transfer, verifier(cluster))
 
 
